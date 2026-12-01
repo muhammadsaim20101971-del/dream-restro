@@ -1,0 +1,271 @@
+{
+  "orders": [
+    {
+      "id": 1,
+      "key": "3060d4993473",
+      "table": "5",
+      "items": [
+        {
+          "id": 1,
+          "name": "Zinger Burger",
+          "price": 650,
+          "qty": 2
+        },
+        {
+          "id": 2,
+          "name": "Beef Burger",
+          "price": 750,
+          "qty": 1
+        },
+        {
+          "id": 3,
+          "name": "Fajita Pizza (M)",
+          "price": 1200,
+          "qty": 3
+        },
+        {
+          "id": 4,
+          "name": "Tikka Pizza (M)",
+          "price": 1250,
+          "qty": 2
+        }
+      ],
+      "note": "Add less spice. Thank you.",
+      "adminNote": "Add less spice.",
+      "total": 8150,
+      "status": "served",
+      "createdAt": 1796120478618,
+      "updatedAt": 1796120607943,
+      "sentToKitchenAt": 1796120514941,
+      "etaMinutes": 7,
+      "etaAt": 1796120986559,
+      "readyAt": 1796120593747,
+      "cancelReason": "",
+      "timeline": [
+        {
+          "at": 1796120478619,
+          "by": "customer",
+          "text": "Order placed",
+          "visible": true
+        },
+        {
+          "at": 1796120514941,
+          "by": "admin",
+          "text": "Sent to the kitchen (note: Add less spice.)",
+          "visible": false
+        },
+        {
+          "at": 1796120514941,
+          "by": "admin",
+          "text": "Your order has been sent to the kitchen.",
+          "visible": true
+        },
+        {
+          "at": 1796120566559,
+          "by": "kitchen",
+          "text": "Accepted. Estimated time: 2 min",
+          "visible": false
+        },
+        {
+          "at": 1796120566559,
+          "by": "kitchen",
+          "text": "The kitchen is preparing your order. Estimated time: about 2 min.",
+          "visible": true
+        },
+        {
+          "at": 1796120589765,
+          "by": "kitchen",
+          "text": "Delay: +5 min (Kitchen is busy)",
+          "visible": true
+        },
+        {
+          "at": 1796120593747,
+          "by": "kitchen",
+          "text": "Your order is ready and will be at your table shortly.",
+          "visible": true
+        },
+        {
+          "at": 1796120607943,
+          "by": "admin",
+          "text": "Served. Enjoy your meal!",
+          "visible": true
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "key": "00337efc02da",
+      "table": "5",
+      "items": [
+        {
+          "id": 6,
+          "name": "Seekh Kebab (4 pcs)",
+          "price": 800,
+          "qty": 3
+        },
+        {
+          "id": 7,
+          "name": "Pepsi 345ml",
+          "price": 120,
+          "qty": 3
+        },
+        {
+          "id": 8,
+          "name": "Mint Margarita",
+          "price": 250,
+          "qty": 1
+        }
+      ],
+      "note": "add fish if you have",
+      "adminNote": "Serve all items together",
+      "total": 3010,
+      "status": "served",
+      "createdAt": 1796120634444,
+      "updatedAt": 1796120693162,
+      "sentToKitchenAt": 1796120649012,
+      "etaMinutes": 10,
+      "etaAt": 1796121276827,
+      "readyAt": 1796120682728,
+      "cancelReason": "",
+      "timeline": [
+        {
+          "at": 1796120634444,
+          "by": "customer",
+          "text": "Order placed",
+          "visible": true
+        },
+        {
+          "at": 1796120649012,
+          "by": "admin",
+          "text": "Sent to the kitchen (note: Serve all items together)",
+          "visible": false
+        },
+        {
+          "at": 1796120649012,
+          "by": "admin",
+          "text": "Your order has been sent to the kitchen.",
+          "visible": true
+        },
+        {
+          "at": 1796120676827,
+          "by": "kitchen",
+          "text": "Accepted. Estimated time: 10 min",
+          "visible": false
+        },
+        {
+          "at": 1796120676827,
+          "by": "kitchen",
+          "text": "The kitchen is preparing your order. Estimated time: about 10 min.",
+          "visible": true
+        },
+        {
+          "at": 1796120682728,
+          "by": "kitchen",
+          "text": "Your order is ready and will be at your table shortly.",
+          "visible": true
+        },
+        {
+          "at": 1796120693162,
+          "by": "admin",
+          "text": "Served. Enjoy your meal!",
+          "visible": true
+        }
+      ]
+    }
+  ],
+  "notifications": [
+    {
+      "id": 1,
+      "for": "admin",
+      "type": "new_order",
+      "orderId": 1,
+      "table": "5",
+      "message": "New order from Table 5 (8 items).",
+      "createdAt": 1796120478619,
+      "read": true
+    },
+    {
+      "id": 2,
+      "for": "kitchen",
+      "type": "new_ticket",
+      "orderId": 1,
+      "table": "5",
+      "message": "New ticket: Table 5. Note: Add less spice.",
+      "createdAt": 1796120514941,
+      "read": true
+    },
+    {
+      "id": 3,
+      "for": "admin",
+      "type": "kitchen_accepted",
+      "orderId": 1,
+      "table": "5",
+      "message": "Table 5: kitchen accepted. Ready in about 2 min.",
+      "createdAt": 1796120566559,
+      "read": true
+    },
+    {
+      "id": 4,
+      "for": "admin",
+      "type": "delay",
+      "orderId": 1,
+      "table": "5",
+      "message": "Table 5: delayed by 5 min (Kitchen is busy).",
+      "createdAt": 1796120589765,
+      "read": true
+    },
+    {
+      "id": 5,
+      "for": "admin",
+      "type": "ready",
+      "orderId": 1,
+      "table": "5",
+      "message": "Table 5: order is ready to serve.",
+      "createdAt": 1796120593747,
+      "read": true
+    },
+    {
+      "id": 6,
+      "for": "admin",
+      "type": "new_order",
+      "orderId": 2,
+      "table": "5",
+      "message": "New order from Table 5 (7 items).",
+      "createdAt": 1796120634444,
+      "read": true
+    },
+    {
+      "id": 7,
+      "for": "kitchen",
+      "type": "new_ticket",
+      "orderId": 2,
+      "table": "5",
+      "message": "New ticket: Table 5. Note: Serve all items together",
+      "createdAt": 1796120649012,
+      "read": true
+    },
+    {
+      "id": 8,
+      "for": "admin",
+      "type": "kitchen_accepted",
+      "orderId": 2,
+      "table": "5",
+      "message": "Table 5: kitchen accepted. Ready in about 10 min.",
+      "createdAt": 1796120676827,
+      "read": true
+    },
+    {
+      "id": 9,
+      "for": "admin",
+      "type": "ready",
+      "orderId": 2,
+      "table": "5",
+      "message": "Table 5: order is ready to serve.",
+      "createdAt": 1796120682728,
+      "read": true
+    }
+  ],
+  "soldOut": [],
+  "nextOrderId": 3,
+  "nextNotificationId": 10
+}
