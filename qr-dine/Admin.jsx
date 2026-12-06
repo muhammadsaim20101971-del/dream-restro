@@ -1,12 +1,16 @@
 import React, { useState } from "react";
 import { api } from "./api.js";
-import { rs, usePolling, useNotifications, useSound } from "./shared.js";
+import { rs, timeAgo, usePolling, useNotifications, useSound } from "./shared.js";
+import Tables from "./Tables.jsx";
+import Reports from "./Reports.jsx";
+import Feedback from "./Feedback.jsx";
+import { BillCard, Receipt, groupByTable } from "./Billing.jsx";
 import {
   Login,
   AskModal,
   OrderCard,
   NotificationPanel,
-  MenuAvailability,
+  MenuManager,
 } from "./components.jsx";
 
 export default function Admin() {
@@ -34,6 +38,7 @@ export default function Admin() {
 
 function AdminBoard({ token, onLogout }) {
   const [orders, setOrders] = useState([]);
+  const [calls, setCalls] = useState([]);
   const [tab, setTab] = useState("orders");
   const [modal, setModal] = useState(null); // { kind, order }
   const [showNotifs, setShowNotifs] = useState(false);
@@ -44,12 +49,29 @@ function AdminBoard({ token, onLogout }) {
 
   const load = async () => {
     try {
-      setOrders(await api("/orders", { token }));
+      const [o, c] = await Promise.all([api("/orders", { token }), api("/calls", { token }).catch(() => [])]);
+      setOrders(o);
+      setCalls(c);
     } catch (e) {
       if (e.status === 401) onLogout();
     }
   };
   usePolling(load, 3000);
+
+  async function pay(group, method) {
+    const total = group.orders.reduce((s, o) => s + o.bill.total, 0);
+    if (!window.confirm(`Take ${rs(total)} by ${method} from Table ${group.table}?`)) return;
+    await act(`/tables/${encodeURIComponent(group.table)}/pay`, { method });
+    setModal({ kind: "receipt", orderIds: group.orders.map((o) => o.id) });
+  }
+
+  // The orders that belong on one receipt: the ones paid together share a paymentId
+  const receiptOrders = (m) => {
+    if (m.orderIds) return orders.filter((o) => m.orderIds.includes(o.id));
+    const o = orders.find((x) => x.id === m.orderId);
+    if (!o) return [];
+    return o.paymentId ? orders.filter((x) => !x.parentId && x.paymentId === o.paymentId) : [o];
+  };
 
   async function act(path, body) {
     setError("");
@@ -68,11 +90,26 @@ function AdminBoard({ token, onLogout }) {
     .filter((o) => o.status === "in_kitchen" || o.status === "preparing")
     .sort(asc);
   const ready = orders.filter((o) => o.status === "ready").sort(asc);
-  const done = orders.filter((o) => o.status === "served" || o.status === "cancelled").slice(0, 30);
+  // Main orders that are finished but not paid yet: these are bills the admin still has to collect
+  const needsPayment = (o) =>
+    !o.parentId && !o.paid && o.bill?.total > 0 && (o.status === "served" || o.status === "cancelled");
+  const bills = groupByTable(orders.filter(needsPayment)).sort(
+    (a, b) =>
+      (b.orders.some((o) => o.billRequestedAt) ? 1 : 0) - (a.orders.some((o) => o.billRequestedAt) ? 1 : 0) ||
+      asc(a.orders[0], b.orders[0])
+  );
+  const done = orders
+    .filter((o) => (o.status === "served" || o.status === "cancelled") && !needsPayment(o))
+    .slice(0, 30);
 
   const startOfDay = new Date().setHours(0, 0, 0, 0);
   const today = orders.filter((o) => o.createdAt >= startOfDay && o.status !== "cancelled");
   const revenue = today.reduce((s, o) => s + o.total, 0);
+  const collected = orders
+    .filter((o) => o.paid && o.paidAt >= startOfDay)
+    .reduce((s, o) => s + (o.paidTotal || 0), 0);
+  const ordersToday = today.filter((o) => !o.parentId).length; // add-ons are not separate orders
+  const what = (o) => (o.parentId ? `add-on #${o.id}` : `order #${o.id}`);
 
   return (
     <div className="page wide">
@@ -90,23 +127,48 @@ function AdminBoard({ token, onLogout }) {
         </div>
       </div>
 
+      {calls.length > 0 && (
+        <div className="calls">
+          {calls.map((c) => (
+            <div className="call" key={c.id}>
+              <div>
+                <strong>Table {c.table}</strong> needs: {c.label}
+                {c.note && <span className="muted"> ({c.note})</span>}
+                <span className="muted"> • {timeAgo(c.createdAt)}</span>
+              </div>
+              <button className="btn primary" onClick={() => act(`/calls/${c.id}/done`)}>Done</button>
+            </div>
+          ))}
+        </div>
+      )}
+
       <div className="stats">
         <div className="stat"><span>{pending.length}</span>Needs review</div>
         <div className="stat"><span>{inKitchen.length}</span>In kitchen</div>
         <div className="stat"><span>{ready.length}</span>Ready to serve</div>
-        <div className="stat"><span>{today.length}</span>Orders today</div>
+        <div className="stat"><span>{ordersToday}</span>Orders today</div>
         <div className="stat"><span>{rs(revenue)}</span>Sales today</div>
+        <div className="stat"><span>{rs(collected)}</span>Collected today</div>
       </div>
 
       <div className="tabs">
         <button className={tab === "orders" ? "on" : ""} onClick={() => setTab("orders")}>Orders</button>
-        <button className={tab === "menu" ? "on" : ""} onClick={() => setTab("menu")}>Menu availability</button>
+        <button className={tab === "menu" ? "on" : ""} onClick={() => setTab("menu")}>Menu</button>
+        <button className={tab === "tables" ? "on" : ""} onClick={() => setTab("tables")}>Tables &amp; QR</button>
+        <button className={tab === "reports" ? "on" : ""} onClick={() => setTab("reports")}>Reports</button>
+        <button className={tab === "feedback" ? "on" : ""} onClick={() => setTab("feedback")}>Feedback</button>
       </div>
 
       {error && <div className="error">{error}</div>}
 
       {tab === "menu" ? (
-        <MenuAvailability token={token} onAuthError={onLogout} />
+        <MenuManager token={token} onAuthError={onLogout} />
+      ) : tab === "tables" ? (
+        <Tables />
+      ) : tab === "reports" ? (
+        <Reports token={token} onAuthError={onLogout} />
+      ) : tab === "feedback" ? (
+        <Feedback token={token} onAuthError={onLogout} />
       ) : (
         <>
           <div className="board">
@@ -142,6 +204,17 @@ function AdminBoard({ token, onLogout }) {
                 </OrderCard>
               ))}
             </Column>
+
+            <Column title="Bills to collect" count={bills.length}>
+              {bills.map((g) => (
+                <BillCard
+                  key={g.table}
+                  group={g}
+                  onPay={(method) => pay(g, method)}
+                  onReceipt={() => setModal({ kind: "receipt", orderIds: g.orders.map((o) => o.id) })}
+                />
+              ))}
+            </Column>
           </div>
 
           <label className="hint check">
@@ -152,7 +225,13 @@ function AdminBoard({ token, onLogout }) {
             <div className="board">
               {done.length === 0 && <p>No completed orders yet.</p>}
               {done.map((o) => (
-                <OrderCard key={o.id} order={o} />
+                <OrderCard key={o.id} order={o}>
+                  {o.paid && (
+                    <button className="btn ghost" onClick={() => setModal({ kind: "receipt", orderId: o.id })}>
+                      Receipt
+                    </button>
+                  )}
+                </OrderCard>
               ))}
             </div>
           )}
@@ -161,7 +240,7 @@ function AdminBoard({ token, onLogout }) {
 
       {modal?.kind === "send" && (
         <AskModal
-          title={`Send Table ${modal.order.table} order to the kitchen`}
+          title={`Send Table ${modal.order.table} ${modal.order.parentId ? "add-on" : "order"} to the kitchen`}
           label="Note for the kitchen (optional)"
           presets={["Rush order", "Serve all items together", "Customer has an allergy"]}
           required={false}
@@ -175,10 +254,10 @@ function AdminBoard({ token, onLogout }) {
       )}
       {modal?.kind === "reject" && (
         <AskModal
-          title={`Cancel order #${modal.order.id} (Table ${modal.order.table})`}
+          title={`Cancel ${what(modal.order)} (Table ${modal.order.table})`}
           label="Reason (shown to the customer)"
           presets={["Item unavailable", "Customer request", "Duplicate order", "Kitchen is closed"]}
-          confirmText="Cancel order"
+          confirmText={modal.order.parentId ? "Cancel add-on" : "Cancel order"}
           danger
           onClose={() => setModal(null)}
           onSubmit={(text) => {
@@ -186,6 +265,10 @@ function AdminBoard({ token, onLogout }) {
             setModal(null);
           }}
         />
+      )}
+
+      {modal?.kind === "receipt" && receiptOrders(modal).length > 0 && (
+        <Receipt orders={receiptOrders(modal)} onClose={() => setModal(null)} />
       )}
 
       {showNotifs && (

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { api } from "./api.js";
 import { rs, STAFF_STATUS, timeAgo } from "./shared.js";
+import { menuImage, resizePhoto } from "./menuImage.js";
 
 /* ---------- Login ---------- */
 
@@ -188,6 +189,12 @@ export function OrderCard({ order, showTotal = true, children }) {
         <strong>Table {order.table}</strong>
         <span className="muted">#{order.id} • {timeAgo(order.createdAt)}</span>
       </div>
+      {order.parentId && (
+        <div className="addon-tag">
+          <strong>ADD-ON</strong> to order #{order.parentId}
+          {order.parentItems && <span className="muted"> • Main order: {order.parentItems}</span>}
+        </div>
+      )}
       <div>
         <StatusPill status={order.status} />
         {order.status === "in_kitchen" && order.sentToKitchenAt && (
@@ -204,6 +211,8 @@ export function OrderCard({ order, showTotal = true, children }) {
           <li key={i.id}>{i.qty} × {i.name}</li>
         ))}
       </ul>
+      {order.paid && <div className="paid-tag">Paid by {order.paymentMethod}</div>}
+      {order.billRequestedAt && !order.paid && <div className="bill-req">Bill requested {timeAgo(order.billRequestedAt)}</div>}
       {order.note && <div className="note">Customer note: {order.note}</div>}
       {order.adminNote && <div className="note admin">Admin note: {order.adminNote}</div>}
       {order.cancelReason && <div className="note danger">Cancelled: {order.cancelReason}</div>}
@@ -232,6 +241,11 @@ export function OrderCard({ order, showTotal = true, children }) {
 const TYPE_LABEL = {
   new_order: "New order",
   new_ticket: "New ticket",
+  new_addon: "Add-on",
+  bill_request: "Bill",
+  call_waiter: "Call",
+  complaint: "Complaint",
+  low_rating: "Low rating",
   kitchen_accepted: "Accepted",
   delay: "Delay",
   issue: "Issue",
@@ -316,6 +330,234 @@ export function MenuAvailability({ token, onAuthError }) {
                 </button>
               </div>
             ))}
+        </section>
+      ))}
+    </div>
+  );
+}
+
+/* ---------- Menu manager (admin only: add, edit, delete, sold out) ---------- */
+
+function MenuForm({ initial, categories, busy, submitText, onSubmit, onCancel }) {
+  const [name, setName] = useState(initial?.name || "");
+  const [category, setCategory] = useState(initial?.category || "");
+  const [price, setPrice] = useState(initial ? String(initial.price) : "");
+  const [description, setDescription] = useState(initial?.description || "");
+  // undefined = leave the photo alone, a string = new photo, null = remove it
+  const [photo, setPhoto] = useState(undefined);
+  const [photoError, setPhotoError] = useState("");
+  const preview = photo === undefined ? (initial ? menuImage(initial) : null) : photo;
+  const valid = name.trim() && category.trim() && Number.isInteger(Number(price)) && Number(price) >= 1;
+
+  function submit(e) {
+    e.preventDefault();
+    if (valid && !busy) {
+      onSubmit({ name: name.trim(), category: category.trim(), price: Number(price), description: description.trim(), photo });
+    }
+  }
+
+  async function choose(e) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    setPhotoError("");
+    try {
+      setPhoto(await resizePhoto(file));
+    } catch (err) {
+      setPhotoError(err.message);
+    }
+  }
+
+  return (
+    <form className="menu-form" onSubmit={submit}>
+      <input
+        className="input"
+        placeholder="Item name"
+        maxLength={60}
+        value={name}
+        spellCheck={false}
+        data-gramm="false"
+        onChange={(e) => setName(e.target.value)}
+      />
+      <input
+        className="input"
+        placeholder="Category (e.g. Burgers)"
+        maxLength={30}
+        list="menu-categories"
+        value={category}
+        spellCheck={false}
+        data-gramm="false"
+        onChange={(e) => setCategory(e.target.value)}
+      />
+      <datalist id="menu-categories">
+        {categories.map((c) => (
+          <option key={c} value={c} />
+        ))}
+      </datalist>
+      <input
+        className="input"
+        type="number"
+        min="1"
+        max="100000"
+        step="1"
+        placeholder="Price (Rs.)"
+        value={price}
+        onChange={(e) => setPrice(e.target.value)}
+      />
+      <input
+        className="input wide"
+        placeholder="Short description (optional)"
+        maxLength={150}
+        value={description}
+        spellCheck={false}
+        data-gramm="false"
+        onChange={(e) => setDescription(e.target.value)}
+      />
+      <div className="photo-pick">
+        {preview ? <img className="thumb" src={preview} alt="" /> : <div className="thumb empty" />}
+        <label className="btn ghost">
+          {preview ? "Change photo" : "Add photo"}
+          <input type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={choose} />
+        </label>
+        {preview && (
+          <button type="button" className="btn ghost" onClick={() => setPhoto(null)}>
+            Remove photo
+          </button>
+        )}
+      </div>
+      {photoError && <div className="error">{photoError}</div>}
+      <div className="menu-form-actions">
+        <button className="btn primary" disabled={!valid || busy}>
+          {busy ? "Saving..." : submitText}
+        </button>
+        {onCancel && (
+          <button type="button" className="btn ghost" onClick={onCancel}>
+            Cancel
+          </button>
+        )}
+      </div>
+    </form>
+  );
+}
+
+export function MenuManager({ token, onAuthError }) {
+  const [menu, setMenu] = useState([]);
+  const [loaded, setLoaded] = useState(false);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [editingId, setEditingId] = useState(null);
+  const [formKey, setFormKey] = useState(0); // changing this empties the "add" form
+
+  const load = () =>
+    api("/menu")
+      .then((m) => {
+        setMenu(m);
+        setLoaded(true);
+      })
+      .catch(() => setError("Could not load the menu."));
+  useEffect(() => {
+    load();
+  }, []);
+
+  async function run(path, method, body) {
+    setBusy(true);
+    setError("");
+    try {
+      const list = await api(path, { method, token, body });
+      setMenu(list);
+      setLoaded(true);
+      return list;
+    } catch (e) {
+      if (e.status === 401) onAuthError();
+      else setError(e.message);
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const categories = [...new Set(menu.map((m) => m.category))];
+
+  return (
+    <div className="menu-admin">
+      <h2>Add a new item</h2>
+      <div className="card plain">
+        <MenuForm
+          key={formKey}
+          categories={categories}
+          busy={busy}
+          submitText="Add item"
+          onSubmit={async ({ photo, ...fields }) => {
+            const list = await run("/menu", "POST", fields);
+            if (!list) return;
+            if (photo) {
+              const id = Math.max(...list.map((m) => m.id));
+              await run(`/menu/${id}/image`, "PUT", { data: photo });
+            }
+            setFormKey((k) => k + 1);
+          }}
+        />
+      </div>
+
+      {error && <div className="error">{error}</div>}
+      {loaded && menu.length === 0 && <p className="hint">The menu is empty. Add your first item above.</p>}
+
+      {categories.map((cat) => (
+        <section key={cat}>
+          <h2>{cat}</h2>
+          {menu
+            .filter((m) => m.category === cat)
+            .map((m) =>
+              editingId === m.id ? (
+                <div className="card plain" key={m.id}>
+                  <MenuForm
+                    initial={m}
+                    categories={categories}
+                    busy={busy}
+                    submitText="Save changes"
+                    onCancel={() => setEditingId(null)}
+                    onSubmit={async ({ photo, ...fields }) => {
+                      if (!(await run(`/menu/${m.id}`, "PUT", fields))) return;
+                      if (typeof photo === "string") await run(`/menu/${m.id}/image`, "PUT", { data: photo });
+                      else if (photo === null && m.image) await run(`/menu/${m.id}/image`, "DELETE");
+                      setEditingId(null);
+                    }}
+                  />
+                </div>
+              ) : (
+                <div className={`row ${m.available ? "" : "soldout"}`} key={m.id}>
+                  <div className="item">
+                    {menuImage(m) ? <img className="thumb" src={menuImage(m)} alt="" /> : <div className="thumb empty" />}
+                    <div>
+                      <div className="name">{m.name}</div>
+                      {m.description && <div className="desc">{m.description}</div>}
+                      <div className="price">{rs(m.price)}</div>
+                    </div>
+                  </div>
+                  <div className="row-actions">
+                    <button
+                      className={`btn ${m.available ? "ghost" : "danger"}`}
+                      disabled={busy}
+                      onClick={() => run(`/menu/${m.id}`, "PATCH", { available: !m.available })}
+                    >
+                      {m.available ? "Available" : "Sold out"}
+                    </button>
+                    <button className="btn ghost" disabled={busy} onClick={() => setEditingId(m.id)}>
+                      Edit
+                    </button>
+                    <button
+                      className="btn ghost"
+                      disabled={busy}
+                      onClick={() => {
+                        if (window.confirm(`Delete "${m.name}" from the menu?`)) run(`/menu/${m.id}`, "DELETE");
+                      }}
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </div>
+              )
+            )}
         </section>
       ))}
     </div>

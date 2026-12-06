@@ -140,7 +140,7 @@ function KitchenBoard({ token, onLogout }) {
         <EtaModal
           title={`Table ${modal.order.table}: how long will it take?`}
           confirmText="Accept order"
-          presets={[10, 15, 20, 30, 45]}
+          presets={modal.order.parentId ? [5, 10, 15, 20] : [10, 15, 20, 30, 45]}
           onClose={() => setModal(null)}
           onSubmit={({ minutes }) => {
             act(`/orders/${modal.order.id}/accept`, { minutes });

@@ -1,0 +1,2073 @@
+{
+  "collections": {
+    "notifications": [
+      {
+        "id": 1,
+        "for": "admin",
+        "type": "new_order",
+        "orderId": 1,
+        "table": "5",
+        "message": "New order from Table 5 (4 items).",
+        "createdAt": 1796299827080,
+        "read": true,
+        "_id": "3e1529cc-1abd-450c-a84f-06785c074fa2"
+      },
+      {
+        "id": 2,
+        "for": "kitchen",
+        "type": "new_ticket",
+        "orderId": 1,
+        "table": "5",
+        "message": "New ticket: Table 5. Note: Customer has an allergy",
+        "createdAt": 1796299832350,
+        "read": true,
+        "_id": "d7c2a16e-8231-4e20-ba17-97ed8202fcf1"
+      },
+      {
+        "id": 3,
+        "for": "admin",
+        "type": "kitchen_accepted",
+        "orderId": 1,
+        "table": "5",
+        "message": "Table 5: kitchen accepted. Ready in about 15 min.",
+        "createdAt": 1796299837100,
+        "read": true,
+        "_id": "55cb20f7-5e48-4cb3-a90e-066e94666538"
+      },
+      {
+        "id": 4,
+        "for": "admin",
+        "type": "ready",
+        "orderId": 1,
+        "table": "5",
+        "message": "Table 5: order is ready to serve.",
+        "createdAt": 1796299838236,
+        "read": true,
+        "_id": "d38137ee-d3b9-4798-a07a-d540ef6dc0a0"
+      },
+      {
+        "id": 5,
+        "for": "admin",
+        "type": "new_order",
+        "orderId": 2,
+        "table": "5",
+        "message": "New order from Table 5 (12 items).",
+        "createdAt": 1796378701762,
+        "read": true,
+        "_id": "59961135-45bb-4d19-9fbf-0e232460333d"
+      },
+      {
+        "id": 6,
+        "for": "kitchen",
+        "type": "new_ticket",
+        "orderId": 2,
+        "table": "5",
+        "message": "New ticket: Table 5. Note: Rush order",
+        "createdAt": 1796378713521,
+        "read": true,
+        "_id": "0b20c028-47aa-4947-97e1-c7520be5d8d5"
+      },
+      {
+        "id": 7,
+        "for": "admin",
+        "type": "kitchen_accepted",
+        "orderId": 2,
+        "table": "5",
+        "message": "Table 5: kitchen accepted. Ready in about 15 min.",
+        "createdAt": 1796378720907,
+        "read": true,
+        "_id": "e0299f5d-af36-4f47-aa03-c1c0df01a1b3"
+      },
+      {
+        "id": 8,
+        "for": "admin",
+        "type": "new_addon",
+        "orderId": 3,
+        "table": "5",
+        "message": "Add-on for Table 5 (order #2): 2 × Zinger Burger, 1 × Beef Burger, 2 × Fajita Pizza (M), 3 × Pepsi 345ml, 2 × Mint Margarita.",
+        "createdAt": 1796378743438,
+        "read": true,
+        "_id": "22d0ebe9-052f-4cae-bb7f-308a5dc1ff35"
+      },
+      {
+        "id": 9,
+        "for": "admin",
+        "type": "new_addon",
+        "orderId": 4,
+        "table": "5",
+        "message": "Add-on for Table 5 (order #2): 3 × Zinger Burger, 2 × Beef Burger, 3 × Pepsi 345ml, 2 × Mint Margarita, 1 × Fries.",
+        "createdAt": 1796378790812,
+        "read": true,
+        "_id": "ebf39732-2d62-4026-931d-c1b6e972c776"
+      },
+      {
+        "id": 10,
+        "for": "kitchen",
+        "type": "new_ticket",
+        "orderId": 4,
+        "table": "5",
+        "message": "New ADD-ON to order #2: Table 5. Note: Serve all items together",
+        "createdAt": 1796378801912,
+        "read": true,
+        "_id": "8e07d83a-adc7-4dad-a367-3ea6643ef6b9"
+      },
+      {
+        "id": 11,
+        "for": "admin",
+        "type": "kitchen_accepted",
+        "orderId": 4,
+        "table": "5",
+        "message": "Table 5 (add-on to #2): kitchen accepted. Ready in about 10 min.",
+        "createdAt": 1796378807816,
+        "read": true,
+        "_id": "8305347e-a421-4ba0-b846-46a430948fe4"
+      },
+      {
+        "id": 12,
+        "for": "admin",
+        "type": "ready",
+        "orderId": 2,
+        "table": "5",
+        "message": "Table 5: order is ready to serve.",
+        "createdAt": 1796378820269,
+        "read": true,
+        "_id": "7e025713-cb0f-4824-af08-597f743624e6"
+      },
+      {
+        "id": 13,
+        "for": "admin",
+        "type": "ready",
+        "orderId": 4,
+        "table": "5",
+        "message": "Table 5 (add-on to #2): order is ready to serve.",
+        "createdAt": 1796378823002,
+        "read": true,
+        "_id": "27510327-14d4-49ac-b116-fc48b4ffb553"
+      },
+      {
+        "id": 14,
+        "for": "admin",
+        "type": "new_order",
+        "orderId": 5,
+        "table": "5",
+        "message": "New order from Table 5 (5 items).",
+        "createdAt": 1796391003500,
+        "read": true,
+        "_id": "f5e38de8-ddd6-418d-8d71-f018edff0970"
+      },
+      {
+        "id": 15,
+        "for": "kitchen",
+        "type": "new_ticket",
+        "orderId": 5,
+        "table": "5",
+        "message": "New ticket: Table 5. Note: Rush order",
+        "createdAt": 1796391015574,
+        "read": true,
+        "_id": "e9350d24-aa7c-4c8e-9419-e501dc2416d9"
+      },
+      {
+        "id": 16,
+        "for": "admin",
+        "type": "kitchen_accepted",
+        "orderId": 5,
+        "table": "5",
+        "message": "Table 5: kitchen accepted. Ready in about 10 min.",
+        "createdAt": 1796391027234,
+        "read": true,
+        "_id": "dd420b2d-376f-4839-8b5f-e5478aeda02e"
+      },
+      {
+        "id": 17,
+        "for": "admin",
+        "type": "ready",
+        "orderId": 5,
+        "table": "5",
+        "message": "Table 5: order is ready to serve.",
+        "createdAt": 1796391035799,
+        "read": true,
+        "_id": "f183966b-3d51-4d03-aa61-a8bf338916bd"
+      },
+      {
+        "id": 18,
+        "for": "admin",
+        "type": "new_order",
+        "orderId": 6,
+        "table": "4",
+        "message": "New order from Table 4 (10 items).",
+        "createdAt": 1796549614646,
+        "read": true,
+        "_id": "0d2eea09-0bc1-4c2b-a889-d04b71995b45"
+      },
+      {
+        "id": 19,
+        "for": "kitchen",
+        "type": "new_ticket",
+        "orderId": 6,
+        "table": "4",
+        "message": "New ticket: Table 4. Note: Customer has an allergy",
+        "createdAt": 1796549653830,
+        "read": true,
+        "_id": "be48e629-fbe7-484c-8144-a305400d1023"
+      },
+      {
+        "id": 20,
+        "for": "admin",
+        "type": "kitchen_accepted",
+        "orderId": 6,
+        "table": "4",
+        "message": "Table 4: kitchen accepted. Ready in about 10 min.",
+        "createdAt": 1796549668740,
+        "read": true,
+        "_id": "d60969b2-a30b-47a2-a5be-e40a22431982"
+      },
+      {
+        "id": 21,
+        "for": "admin",
+        "type": "ready",
+        "orderId": 6,
+        "table": "4",
+        "message": "Table 4: order is ready to serve.",
+        "createdAt": 1796549670243,
+        "read": true,
+        "_id": "778a554c-4101-4f0b-ad05-b9853a411869"
+      },
+      {
+        "id": 22,
+        "for": "admin",
+        "type": "new_order",
+        "orderId": 7,
+        "table": "2",
+        "message": "New order from Table 2 (5 items).",
+        "createdAt": 1796550073220,
+        "read": true,
+        "_id": "c28c5164-16cb-4cb1-8eea-0a8f2a8ca633"
+      },
+      {
+        "id": 23,
+        "for": "admin",
+        "type": "new_order",
+        "orderId": 8,
+        "table": "5",
+        "message": "New order from Table 5 (7 items).",
+        "createdAt": 1796550103810,
+        "read": true,
+        "_id": "57d215c4-a49a-4663-b79e-09c0dba72763"
+      },
+      {
+        "id": 24,
+        "for": "kitchen",
+        "type": "new_ticket",
+        "orderId": 7,
+        "table": "2",
+        "message": "New ticket: Table 2. Note: Rush order",
+        "createdAt": 1796550115474,
+        "read": true,
+        "_id": "9ebdedb3-60e3-40d9-b1e8-4fd5fa2f7569"
+      },
+      {
+        "id": 25,
+        "for": "kitchen",
+        "type": "new_ticket",
+        "orderId": 8,
+        "table": "5",
+        "message": "New ticket: Table 5. Note: Serve all items together",
+        "createdAt": 1796550121680,
+        "read": true,
+        "_id": "02ab49dd-66ff-4c33-b778-f86ba19cd257"
+      },
+      {
+        "id": 26,
+        "for": "admin",
+        "type": "kitchen_accepted",
+        "orderId": 7,
+        "table": "2",
+        "message": "Table 2: kitchen accepted. Ready in about 10 min.",
+        "createdAt": 1796550130032,
+        "read": true,
+        "_id": "b4f68465-c5d4-40e9-8662-b72740db0630"
+      },
+      {
+        "id": 27,
+        "for": "admin",
+        "type": "new_addon",
+        "orderId": 9,
+        "table": "2",
+        "message": "Add-on for Table 2 (order #7): 2 × Zinger Burger, 2 × Beef Burger, 2 × Seekh Kebab (4 pcs).",
+        "createdAt": 1796550168735,
+        "read": true,
+        "_id": "6f39e44d-7fdf-474e-9c7f-032d7042a582"
+      },
+      {
+        "id": 28,
+        "for": "kitchen",
+        "type": "new_ticket",
+        "orderId": 9,
+        "table": "2",
+        "message": "New ADD-ON to order #7: Table 2. Note: Serve all items together",
+        "createdAt": 1796550179043,
+        "read": true,
+        "_id": "6ec778ab-045c-48c7-906d-1b88033af01c"
+      },
+      {
+        "id": 29,
+        "for": "kitchen",
+        "type": "cancelled",
+        "orderId": 7,
+        "table": "2",
+        "message": "Table 2 order was cancelled: Kitchen is closed",
+        "createdAt": 1796550199743,
+        "read": true,
+        "_id": "bc1563b0-f7fe-4cfa-8c1d-630ce099ef3c"
+      },
+      {
+        "id": 30,
+        "for": "kitchen",
+        "type": "cancelled",
+        "orderId": 9,
+        "table": "2",
+        "message": "Table 2 add-on was cancelled (main order cancelled).",
+        "createdAt": 1796550199762,
+        "read": true,
+        "_id": "f4161883-3ea4-4486-bf62-3de7cb80e0e7"
+      },
+      {
+        "id": 31,
+        "for": "admin",
+        "type": "new_order",
+        "orderId": 10,
+        "table": "2",
+        "message": "New order from Table 2 (4 items).",
+        "createdAt": 1796550214654,
+        "read": true,
+        "_id": "831f7a5c-158d-431a-98ed-9eaa3e468df8"
+      },
+      {
+        "id": 32,
+        "for": "kitchen",
+        "type": "new_ticket",
+        "orderId": 10,
+        "table": "2",
+        "message": "New ticket: Table 2. Note: Rush order",
+        "createdAt": 1796550219715,
+        "read": true,
+        "_id": "f66b6a2a-9636-493f-8165-a959a3eb01cd"
+      },
+      {
+        "id": 33,
+        "for": "admin",
+        "type": "kitchen_accepted",
+        "orderId": 8,
+        "table": "5",
+        "message": "Table 5: kitchen accepted. Ready in about 10 min.",
+        "createdAt": 1796550224770,
+        "read": true,
+        "_id": "16770d41-021b-4086-b74b-da97ea4bcd34"
+      },
+      {
+        "id": 34,
+        "for": "admin",
+        "type": "kitchen_accepted",
+        "orderId": 10,
+        "table": "2",
+        "message": "Table 2: kitchen accepted. Ready in about 30 min.",
+        "createdAt": 1796550228936,
+        "read": true,
+        "_id": "b96ae6d4-e198-4886-95b4-f3804b12faa1"
+      },
+      {
+        "id": 35,
+        "for": "admin",
+        "type": "ready",
+        "orderId": 8,
+        "table": "5",
+        "message": "Table 5: order is ready to serve.",
+        "createdAt": 1796550235083,
+        "read": true,
+        "_id": "a1834694-0194-4313-8d19-118e8785a2ec"
+      },
+      {
+        "id": 36,
+        "for": "admin",
+        "type": "ready",
+        "orderId": 10,
+        "table": "2",
+        "message": "Table 2: order is ready to serve.",
+        "createdAt": 1796550236470,
+        "read": true,
+        "_id": "0f683595-e88b-4826-84c9-f31fb185b0fd"
+      },
+      {
+        "id": 37,
+        "for": "admin",
+        "type": "stock",
+        "orderId": null,
+        "table": null,
+        "message": "Kitchen marked \"Chicken Karahi (Half)\" as sold out.",
+        "createdAt": 1796550415133,
+        "read": true,
+        "_id": "0985e6b8-79ff-480b-bdb3-3e3c7dc99b47"
+      },
+      {
+        "id": 38,
+        "for": "admin",
+        "type": "stock",
+        "orderId": null,
+        "table": null,
+        "message": "Kitchen marked \"Chicken Karahi (Half)\" as available.",
+        "createdAt": 1796550416045,
+        "read": true,
+        "_id": "10a1714b-7d66-4240-83f8-d77f9fd84ab5"
+      },
+      {
+        "id": 39,
+        "for": "admin",
+        "type": "stock",
+        "orderId": null,
+        "table": null,
+        "message": "Kitchen marked \"Beef Burger\" as sold out.",
+        "createdAt": 1796550482218,
+        "read": true,
+        "_id": "08d16af8-593b-464d-8eb4-60a31ade6189"
+      },
+      {
+        "id": 40,
+        "for": "admin",
+        "type": "stock",
+        "orderId": null,
+        "table": null,
+        "message": "Kitchen marked \"Zinger Burger\" as sold out.",
+        "createdAt": 1796550483097,
+        "read": true,
+        "_id": "f05d39b9-16bb-4568-9b43-89ab916e2400"
+      },
+      {
+        "id": 41,
+        "for": "admin",
+        "type": "stock",
+        "orderId": null,
+        "table": null,
+        "message": "Kitchen marked \"Beef Burger\" as available.",
+        "createdAt": 1796550497301,
+        "read": true,
+        "_id": "9fd44368-f2a0-440c-9d70-978a9487c927"
+      },
+      {
+        "id": 42,
+        "for": "admin",
+        "type": "stock",
+        "orderId": null,
+        "table": null,
+        "message": "Kitchen marked \"Zinger Burger\" as available.",
+        "createdAt": 1796550498072,
+        "read": true,
+        "_id": "5b6a3e8a-1a13-4ea4-aff3-3176dbc42363"
+      },
+      {
+        "id": 43,
+        "for": "admin",
+        "type": "new_order",
+        "orderId": 11,
+        "table": "5",
+        "message": "New order from Table 5 (3 items).",
+        "createdAt": 1796550523033,
+        "read": true,
+        "_id": "059b1c61-897c-4d31-95cb-6d8b6f28e4f4"
+      },
+      {
+        "id": 44,
+        "for": "kitchen",
+        "type": "new_ticket",
+        "orderId": 11,
+        "table": "5",
+        "message": "New ticket: Table 5. Note: Rush order",
+        "createdAt": 1796550544227,
+        "read": true,
+        "_id": "faf3d750-7f85-4ea9-be98-430f7c9a5342"
+      },
+      {
+        "id": 45,
+        "for": "admin",
+        "type": "kitchen_accepted",
+        "orderId": 11,
+        "table": "5",
+        "message": "Table 5: kitchen accepted. Ready in about 10 min.",
+        "createdAt": 1796550555064,
+        "read": true,
+        "_id": "5fbaaa00-0933-4c89-943d-b3390c2a6f10"
+      },
+      {
+        "id": 46,
+        "for": "admin",
+        "type": "ready",
+        "orderId": 11,
+        "table": "5",
+        "message": "Table 5: order is ready to serve.",
+        "createdAt": 1796550556331,
+        "read": true,
+        "_id": "b7565a51-0ff6-46bf-9cb8-4ffb247b828c"
+      },
+      {
+        "id": 47,
+        "for": "admin",
+        "type": "new_order",
+        "orderId": 12,
+        "table": "5",
+        "message": "New order from Table 5 (11 items).",
+        "createdAt": 1796550886614,
+        "read": true,
+        "_id": "4f5efbaf-f37a-4b8e-bfbc-8dc60b0fc367"
+      },
+      {
+        "id": 48,
+        "for": "kitchen",
+        "type": "new_ticket",
+        "orderId": 12,
+        "table": "5",
+        "message": "New ticket: Table 5. Note: Rush order",
+        "createdAt": 1796550905601,
+        "read": false,
+        "_id": "ad8e5000-3773-4eab-a5c0-0ad3edd4558d"
+      },
+      {
+        "id": 49,
+        "for": "admin",
+        "type": "kitchen_accepted",
+        "orderId": 12,
+        "table": "5",
+        "message": "Table 5: kitchen accepted. Ready in about 4 min.",
+        "createdAt": 1796550937174,
+        "read": true,
+        "_id": "6dc0148e-28f1-4551-87ec-84f662248b00"
+      },
+      {
+        "id": 50,
+        "for": "admin",
+        "type": "ready",
+        "orderId": 12,
+        "table": "5",
+        "message": "Table 5: order is ready to serve.",
+        "createdAt": 1796550941637,
+        "read": true,
+        "_id": "377164d8-4ed6-40e5-b732-6a676ff137fc"
+      },
+      {
+        "id": 51,
+        "for": "admin",
+        "type": "new_order",
+        "orderId": 13,
+        "table": "5",
+        "message": "New order from Table 5 (3 items).",
+        "createdAt": 1796550968497,
+        "read": true,
+        "_id": "27495761-d918-4e46-b9b4-f5dfe783c1c3"
+      },
+      {
+        "id": 52,
+        "for": "kitchen",
+        "type": "new_ticket",
+        "orderId": 13,
+        "table": "5",
+        "message": "New ticket: Table 5. Note: Serve all items together",
+        "createdAt": 1796550976747,
+        "read": false,
+        "_id": "7f14aa38-5fec-4837-b1d3-c1a8167e581b"
+      },
+      {
+        "id": 53,
+        "for": "admin",
+        "type": "kitchen_accepted",
+        "orderId": 13,
+        "table": "5",
+        "message": "Table 5: kitchen accepted. Ready in about 10 min.",
+        "createdAt": 1796550982424,
+        "read": true,
+        "_id": "cbafc422-3540-4e69-8543-d56e3bfe6d5a"
+      },
+      {
+        "id": 54,
+        "for": "admin",
+        "type": "ready",
+        "orderId": 13,
+        "table": "5",
+        "message": "Table 5: order is ready to serve.",
+        "createdAt": 1796550991396,
+        "read": true,
+        "_id": "2436b2ad-1f0b-466d-9401-3c61ad901df6"
+      },
+      {
+        "id": 55,
+        "for": "admin",
+        "type": "new_order",
+        "orderId": 14,
+        "table": "5",
+        "message": "New order from Table 5 (5 items).",
+        "createdAt": 1796551256305,
+        "read": true,
+        "_id": "b9e89eb5-018c-41c3-9432-a7dbdaf57a7f"
+      },
+      {
+        "id": 56,
+        "for": "admin",
+        "type": "bill_request",
+        "orderId": 14,
+        "table": "5",
+        "message": "Table 5 is asking for the bill: Rs. 3,550 (some items are not served yet).",
+        "createdAt": 1796551260235,
+        "read": true,
+        "_id": "58f3badb-f589-4ff7-8ed8-c3cf5cb77060"
+      },
+      {
+        "id": 57,
+        "for": "kitchen",
+        "type": "new_ticket",
+        "orderId": 14,
+        "table": "5",
+        "message": "New ticket: Table 5.",
+        "createdAt": 1796551280406,
+        "read": false,
+        "_id": "e2a05e0b-004d-433f-b390-1261fe39cee0"
+      },
+      {
+        "id": 58,
+        "for": "admin",
+        "type": "kitchen_accepted",
+        "orderId": 14,
+        "table": "5",
+        "message": "Table 5: kitchen accepted. Ready in about 10 min.",
+        "createdAt": 1796551284934,
+        "read": true,
+        "_id": "e34e934e-4d56-4c3e-8449-ccc3ce8eb36f"
+      },
+      {
+        "id": 59,
+        "for": "admin",
+        "type": "ready",
+        "orderId": 14,
+        "table": "5",
+        "message": "Table 5: order is ready to serve.",
+        "createdAt": 1796551286954,
+        "read": true,
+        "_id": "866e0798-960e-4fdf-83dd-87f800183109"
+      },
+      {
+        "id": 60,
+        "for": "admin",
+        "type": "new_order",
+        "orderId": 15,
+        "table": "5",
+        "message": "New order from Table 5 (2 items).",
+        "createdAt": 1796551496890,
+        "read": false,
+        "_id": "652d8b57-a7dd-49ed-8e4c-5c4f58a5e377"
+      },
+      {
+        "id": 61,
+        "for": "kitchen",
+        "type": "new_ticket",
+        "orderId": 15,
+        "table": "5",
+        "message": "New ticket: Table 5.",
+        "createdAt": 1796551501654,
+        "read": false,
+        "_id": "460fd73f-1006-42a1-b514-761b0ae66f06"
+      },
+      {
+        "id": 62,
+        "for": "admin",
+        "type": "kitchen_accepted",
+        "orderId": 15,
+        "table": "5",
+        "message": "Table 5: kitchen accepted. Ready in about 10 min.",
+        "createdAt": 1796551504128,
+        "read": false,
+        "_id": "a4a3105d-0c8f-46bd-afb9-4c3eef9d1e51"
+      },
+      {
+        "id": 63,
+        "for": "admin",
+        "type": "ready",
+        "orderId": 15,
+        "table": "5",
+        "message": "Table 5: order is ready to serve.",
+        "createdAt": 1796551505312,
+        "read": false,
+        "_id": "9e8a78d1-1c0c-467c-98ea-3d7b459b32ae"
+      },
+      {
+        "id": 64,
+        "for": "admin",
+        "type": "bill_request",
+        "orderId": 15,
+        "table": "5",
+        "message": "Table 5 is asking for the bill: Rs. 2,500.",
+        "createdAt": 1796551518250,
+        "read": false,
+        "_id": "417992f6-815a-4aea-a2c9-aa91ff7f1fd4"
+      }
+    ],
+    "menu": [
+      {
+        "id": 1,
+        "category": "Burgers",
+        "name": "Zinger Burger",
+        "price": 650,
+        "available": true,
+        "createdAt": 1796299748595,
+        "_id": "a87e24fe-a282-4253-af55-0fdbfdbe3cc8"
+      },
+      {
+        "id": 2,
+        "category": "Burgers",
+        "name": "Beef Burger",
+        "price": 750,
+        "available": true,
+        "createdAt": 1796299748622,
+        "_id": "a9fb8883-0045-4737-965b-8f2403ddae15"
+      },
+      {
+        "id": 3,
+        "category": "Pizza",
+        "name": "Fajita Pizza (M)",
+        "price": 1200,
+        "available": true,
+        "createdAt": 1796299748629,
+        "_id": "1cecf136-9159-468f-b217-2c38beb01e1a"
+      },
+      {
+        "id": 4,
+        "category": "Pizza",
+        "name": "Tikka Pizza (M)",
+        "price": 1250,
+        "available": true,
+        "createdAt": 1796299748635,
+        "_id": "26e56f5c-82fa-43e5-bc1e-3b518501ce6c"
+      },
+      {
+        "id": 5,
+        "category": "Karahi & BBQ",
+        "name": "Chicken Karahi (Half)",
+        "price": 1400,
+        "available": true,
+        "createdAt": 1796299748642,
+        "_id": "d48a5d8e-f958-4148-8e5d-b19c1c3d4828"
+      },
+      {
+        "id": 6,
+        "category": "Karahi & BBQ",
+        "name": "Seekh Kebab (4 pcs)",
+        "price": 800,
+        "available": true,
+        "createdAt": 1796299748648,
+        "_id": "ae4c1114-86f2-4308-bd28-95beee231de9"
+      },
+      {
+        "id": 7,
+        "category": "Drinks",
+        "name": "Pepsi 345ml",
+        "price": 120,
+        "available": true,
+        "createdAt": 1796299748656,
+        "_id": "79734996-d28c-4000-8caa-62870568838b"
+      },
+      {
+        "id": 8,
+        "category": "Drinks",
+        "name": "Mint Margarita",
+        "price": 250,
+        "available": true,
+        "createdAt": 1796299748669,
+        "_id": "a9537c0d-ecbd-449c-ab97-1044a0f2259f"
+      },
+      {
+        "id": 9,
+        "category": "Sides",
+        "name": "Fries",
+        "price": 300,
+        "available": true,
+        "createdAt": 1796299748674,
+        "_id": "f251359d-355f-4358-8dda-7e1e3e5c19c6"
+      }
+    ],
+    "counters": [
+      {
+        "_id": "menu",
+        "seq": 9
+      },
+      {
+        "_id": "orders",
+        "seq": 15
+      },
+      {
+        "_id": "notifications",
+        "seq": 64
+      }
+    ],
+    "sessions": [
+      {
+        "_id": "93f47aa7-3eea-4526-8951-2d2fd132b71a",
+        "role": "admin",
+        "createdAt": "2026-12-03T12:10:13.018Z"
+      },
+      {
+        "_id": "f27211ce-b8d4-463b-8f37-ac0b87df95e9",
+        "role": "kitchen",
+        "createdAt": "2026-12-03T12:10:18.291Z"
+      },
+      {
+        "_id": "ef67b055-f58c-4995-aa25-0fa00d49ff95",
+        "role": "admin",
+        "createdAt": "2026-12-04T10:04:33.734Z"
+      },
+      {
+        "_id": "e291146b-3444-4517-ad16-14b10faea484",
+        "role": "kitchen",
+        "createdAt": "2026-12-04T10:04:37.203Z"
+      },
+      {
+        "_id": "9b571db1-8e1b-41da-bfb9-9478922c1c62",
+        "role": "admin",
+        "createdAt": "2026-12-06T09:33:10.472Z"
+      },
+      {
+        "_id": "4d132c5f-fc79-4faa-a305-2dc12d632d12",
+        "role": "kitchen",
+        "createdAt": "2026-12-06T09:33:14.201Z"
+      },
+      {
+        "_id": "f1b12ea1-72ae-4dce-9ed2-b8446cd5cbd4",
+        "role": "admin",
+        "createdAt": "2026-12-06T09:44:35.181Z"
+      }
+    ],
+    "orders": [
+      {
+        "id": 1,
+        "key": "5c1b5733d88a",
+        "table": "5",
+        "items": [
+          {
+            "id": 3,
+            "name": "Fajita Pizza (M)",
+            "price": 1200,
+            "qty": 4
+          }
+        ],
+        "note": "dadasdas",
+        "adminNote": "Customer has an allergy",
+        "total": 4800,
+        "status": "served",
+        "createdAt": 1796299827070,
+        "updatedAt": 1796299841313,
+        "sentToKitchenAt": 1796299832344,
+        "etaMinutes": 15,
+        "etaAt": 1796300737094,
+        "readyAt": 1796299838230,
+        "cancelReason": "",
+        "timeline": [
+          {
+            "at": 1796299827074,
+            "by": "customer",
+            "text": "Order placed",
+            "visible": true
+          },
+          {
+            "at": 1796299832344,
+            "by": "admin",
+            "text": "Sent to the kitchen (note: Customer has an allergy)",
+            "visible": false
+          },
+          {
+            "at": 1796299832344,
+            "by": "admin",
+            "text": "Your order has been sent to the kitchen.",
+            "visible": true
+          },
+          {
+            "at": 1796299837094,
+            "by": "kitchen",
+            "text": "Accepted. Estimated time: 15 min",
+            "visible": false
+          },
+          {
+            "at": 1796299837094,
+            "by": "kitchen",
+            "text": "The kitchen is preparing your order. Estimated time: about 15 min.",
+            "visible": true
+          },
+          {
+            "at": 1796299838230,
+            "by": "kitchen",
+            "text": "Your order is ready and will be at your table shortly.",
+            "visible": true
+          },
+          {
+            "at": 1796299841313,
+            "by": "admin",
+            "text": "Served. Enjoy your meal!",
+            "visible": true
+          }
+        ],
+        "_id": "6a48e2f7-280a-41bd-824c-9277b46025f7"
+      },
+      {
+        "id": 2,
+        "key": "ae9a9ffb04f1",
+        "parentId": null,
+        "table": "5",
+        "items": [
+          {
+            "id": 1,
+            "name": "Zinger Burger",
+            "price": 650,
+            "qty": 4
+          },
+          {
+            "id": 2,
+            "name": "Beef Burger",
+            "price": 750,
+            "qty": 1
+          },
+          {
+            "id": 3,
+            "name": "Fajita Pizza (M)",
+            "price": 1200,
+            "qty": 2
+          },
+          {
+            "id": 4,
+            "name": "Tikka Pizza (M)",
+            "price": 1250,
+            "qty": 1
+          },
+          {
+            "id": 7,
+            "name": "Pepsi 345ml",
+            "price": 120,
+            "qty": 1
+          },
+          {
+            "id": 8,
+            "name": "Mint Margarita",
+            "price": 250,
+            "qty": 2
+          },
+          {
+            "id": 9,
+            "name": "Fries",
+            "price": 300,
+            "qty": 1
+          }
+        ],
+        "note": "",
+        "adminNote": "Rush order",
+        "total": 7920,
+        "status": "served",
+        "createdAt": 1796378701719,
+        "updatedAt": 1796378826175,
+        "sentToKitchenAt": 1796378713516,
+        "etaMinutes": 15,
+        "etaAt": 1796379620899,
+        "readyAt": 1796378820262,
+        "cancelReason": "",
+        "timeline": [
+          {
+            "at": 1796378701746,
+            "by": "customer",
+            "text": "Order placed",
+            "visible": true
+          },
+          {
+            "at": 1796378713516,
+            "by": "admin",
+            "text": "Sent to the kitchen (note: Rush order)",
+            "visible": false
+          },
+          {
+            "at": 1796378713516,
+            "by": "admin",
+            "text": "Your order has been sent to the kitchen.",
+            "visible": true
+          },
+          {
+            "at": 1796378720899,
+            "by": "kitchen",
+            "text": "Accepted. Estimated time: 15 min",
+            "visible": false
+          },
+          {
+            "at": 1796378720899,
+            "by": "kitchen",
+            "text": "The kitchen is preparing your order. Estimated time: about 15 min.",
+            "visible": true
+          },
+          {
+            "at": 1796378820262,
+            "by": "kitchen",
+            "text": "Your order is ready and will be at your table shortly.",
+            "visible": true
+          },
+          {
+            "at": 1796378826175,
+            "by": "admin",
+            "text": "Served. Enjoy your meal!",
+            "visible": true
+          }
+        ],
+        "_id": "94536e9b-de51-4603-bbc0-14a997a8d200"
+      },
+      {
+        "id": 3,
+        "key": "ae9a9ffb04f1",
+        "parentId": 2,
+        "table": "5",
+        "items": [
+          {
+            "id": 1,
+            "name": "Zinger Burger",
+            "price": 650,
+            "qty": 2
+          },
+          {
+            "id": 2,
+            "name": "Beef Burger",
+            "price": 750,
+            "qty": 1
+          },
+          {
+            "id": 3,
+            "name": "Fajita Pizza (M)",
+            "price": 1200,
+            "qty": 2
+          },
+          {
+            "id": 7,
+            "name": "Pepsi 345ml",
+            "price": 120,
+            "qty": 3
+          },
+          {
+            "id": 8,
+            "name": "Mint Margarita",
+            "price": 250,
+            "qty": 2
+          }
+        ],
+        "note": "can you please add this too?",
+        "adminNote": "",
+        "total": 5310,
+        "status": "cancelled",
+        "createdAt": 1796378743416,
+        "updatedAt": 1796378770708,
+        "sentToKitchenAt": null,
+        "etaMinutes": null,
+        "etaAt": null,
+        "readyAt": null,
+        "cancelReason": "Item unavailable",
+        "timeline": [
+          {
+            "at": 1796378743424,
+            "by": "customer",
+            "text": "Add-on placed",
+            "visible": true
+          },
+          {
+            "at": 1796378770707,
+            "by": "admin",
+            "text": "Order cancelled: Item unavailable",
+            "visible": true
+          }
+        ],
+        "_id": "79f503fd-d8d3-4454-89df-785dd23f0efd"
+      },
+      {
+        "id": 4,
+        "key": "ae9a9ffb04f1",
+        "parentId": 2,
+        "table": "5",
+        "items": [
+          {
+            "id": 1,
+            "name": "Zinger Burger",
+            "price": 650,
+            "qty": 3
+          },
+          {
+            "id": 2,
+            "name": "Beef Burger",
+            "price": 750,
+            "qty": 2
+          },
+          {
+            "id": 7,
+            "name": "Pepsi 345ml",
+            "price": 120,
+            "qty": 3
+          },
+          {
+            "id": 8,
+            "name": "Mint Margarita",
+            "price": 250,
+            "qty": 2
+          },
+          {
+            "id": 9,
+            "name": "Fries",
+            "price": 300,
+            "qty": 1
+          }
+        ],
+        "note": "",
+        "adminNote": "Serve all items together",
+        "total": 4610,
+        "status": "served",
+        "createdAt": 1796378790802,
+        "updatedAt": 1796378828008,
+        "sentToKitchenAt": 1796378801905,
+        "etaMinutes": 10,
+        "etaAt": 1796379407810,
+        "readyAt": 1796378822995,
+        "cancelReason": "",
+        "timeline": [
+          {
+            "at": 1796378790807,
+            "by": "customer",
+            "text": "Add-on placed",
+            "visible": true
+          },
+          {
+            "at": 1796378801905,
+            "by": "admin",
+            "text": "Sent to the kitchen (note: Serve all items together)",
+            "visible": false
+          },
+          {
+            "at": 1796378801905,
+            "by": "admin",
+            "text": "Your order has been sent to the kitchen.",
+            "visible": true
+          },
+          {
+            "at": 1796378807810,
+            "by": "kitchen",
+            "text": "Accepted. Estimated time: 10 min",
+            "visible": false
+          },
+          {
+            "at": 1796378807810,
+            "by": "kitchen",
+            "text": "The kitchen is preparing your order. Estimated time: about 10 min.",
+            "visible": true
+          },
+          {
+            "at": 1796378822995,
+            "by": "kitchen",
+            "text": "Your order is ready and will be at your table shortly.",
+            "visible": true
+          },
+          {
+            "at": 1796378828008,
+            "by": "admin",
+            "text": "Served. Enjoy your meal!",
+            "visible": true
+          }
+        ],
+        "_id": "28d389eb-66fc-4d4f-b8c3-41e53ef86745"
+      },
+      {
+        "id": 5,
+        "key": "645ae2a05901",
+        "parentId": null,
+        "table": "5",
+        "items": [
+          {
+            "id": 1,
+            "name": "Zinger Burger",
+            "price": 650,
+            "qty": 1
+          },
+          {
+            "id": 2,
+            "name": "Beef Burger",
+            "price": 750,
+            "qty": 2
+          },
+          {
+            "id": 3,
+            "name": "Fajita Pizza (M)",
+            "price": 1200,
+            "qty": 1
+          },
+          {
+            "id": 4,
+            "name": "Tikka Pizza (M)",
+            "price": 1250,
+            "qty": 1
+          }
+        ],
+        "note": "",
+        "adminNote": "Rush order",
+        "total": 4600,
+        "status": "served",
+        "createdAt": 1796391003445,
+        "updatedAt": 1796391039596,
+        "sentToKitchenAt": 1796391015567,
+        "etaMinutes": 10,
+        "etaAt": 1796391627227,
+        "readyAt": 1796391035793,
+        "cancelReason": "",
+        "timeline": [
+          {
+            "at": 1796391003465,
+            "by": "customer",
+            "text": "Order placed",
+            "visible": true
+          },
+          {
+            "at": 1796391015567,
+            "by": "admin",
+            "text": "Sent to the kitchen (note: Rush order)",
+            "visible": false
+          },
+          {
+            "at": 1796391015567,
+            "by": "admin",
+            "text": "Your order has been sent to the kitchen.",
+            "visible": true
+          },
+          {
+            "at": 1796391027227,
+            "by": "kitchen",
+            "text": "Accepted. Estimated time: 10 min",
+            "visible": false
+          },
+          {
+            "at": 1796391027227,
+            "by": "kitchen",
+            "text": "The kitchen is preparing your order. Estimated time: about 10 min.",
+            "visible": true
+          },
+          {
+            "at": 1796391035793,
+            "by": "kitchen",
+            "text": "Your order is ready and will be at your table shortly.",
+            "visible": true
+          },
+          {
+            "at": 1796391039596,
+            "by": "admin",
+            "text": "Served. Enjoy your meal!",
+            "visible": true
+          }
+        ],
+        "_id": "d67f3504-97ef-4174-a5c9-1e9f59e4fea6"
+      },
+      {
+        "id": 6,
+        "key": "d471c07e11d0",
+        "parentId": null,
+        "table": "4",
+        "items": [
+          {
+            "id": 1,
+            "name": "Zinger Burger",
+            "price": 650,
+            "qty": 4
+          },
+          {
+            "id": 2,
+            "name": "Beef Burger",
+            "price": 750,
+            "qty": 1
+          },
+          {
+            "id": 3,
+            "name": "Fajita Pizza (M)",
+            "price": 1200,
+            "qty": 2
+          },
+          {
+            "id": 4,
+            "name": "Tikka Pizza (M)",
+            "price": 1250,
+            "qty": 3
+          }
+        ],
+        "note": "",
+        "adminNote": "Customer has an allergy",
+        "total": 9500,
+        "status": "served",
+        "createdAt": 1796549614637,
+        "updatedAt": 1796549673489,
+        "sentToKitchenAt": 1796549653825,
+        "etaMinutes": 10,
+        "etaAt": 1796550268732,
+        "readyAt": 1796549670239,
+        "cancelReason": "",
+        "timeline": [
+          {
+            "at": 1796549614641,
+            "by": "customer",
+            "text": "Order placed",
+            "visible": true
+          },
+          {
+            "at": 1796549653825,
+            "by": "admin",
+            "text": "Sent to the kitchen (note: Customer has an allergy)",
+            "visible": false
+          },
+          {
+            "at": 1796549653825,
+            "by": "admin",
+            "text": "Your order has been sent to the kitchen.",
+            "visible": true
+          },
+          {
+            "at": 1796549668732,
+            "by": "kitchen",
+            "text": "Accepted. Estimated time: 10 min",
+            "visible": false
+          },
+          {
+            "at": 1796549668732,
+            "by": "kitchen",
+            "text": "The kitchen is preparing your order. Estimated time: about 10 min.",
+            "visible": true
+          },
+          {
+            "at": 1796549670239,
+            "by": "kitchen",
+            "text": "Your order is ready and will be at your table shortly.",
+            "visible": true
+          },
+          {
+            "at": 1796549673489,
+            "by": "admin",
+            "text": "Served. Enjoy your meal!",
+            "visible": true
+          }
+        ],
+        "_id": "f1dd030d-5dc8-46e1-a7f9-c94094cad53b"
+      },
+      {
+        "id": 7,
+        "key": "ff428f4508be",
+        "parentId": null,
+        "table": "2",
+        "items": [
+          {
+            "id": 1,
+            "name": "Zinger Burger",
+            "price": 650,
+            "qty": 3
+          },
+          {
+            "id": 3,
+            "name": "Fajita Pizza (M)",
+            "price": 1200,
+            "qty": 2
+          }
+        ],
+        "note": "",
+        "adminNote": "Rush order",
+        "total": 4350,
+        "status": "cancelled",
+        "createdAt": 1796550073206,
+        "updatedAt": 1796550199734,
+        "sentToKitchenAt": 1796550115466,
+        "etaMinutes": 10,
+        "etaAt": 1796550730026,
+        "readyAt": null,
+        "cancelReason": "Kitchen is closed",
+        "timeline": [
+          {
+            "at": 1796550073210,
+            "by": "customer",
+            "text": "Order placed",
+            "visible": true
+          },
+          {
+            "at": 1796550115466,
+            "by": "admin",
+            "text": "Sent to the kitchen (note: Rush order)",
+            "visible": false
+          },
+          {
+            "at": 1796550115466,
+            "by": "admin",
+            "text": "Your order has been sent to the kitchen.",
+            "visible": true
+          },
+          {
+            "at": 1796550130026,
+            "by": "kitchen",
+            "text": "Accepted. Estimated time: 10 min",
+            "visible": false
+          },
+          {
+            "at": 1796550130026,
+            "by": "kitchen",
+            "text": "The kitchen is preparing your order. Estimated time: about 10 min.",
+            "visible": true
+          },
+          {
+            "at": 1796550199734,
+            "by": "admin",
+            "text": "Order cancelled: Kitchen is closed",
+            "visible": true
+          }
+        ],
+        "_id": "1762b25b-8be6-4b2d-8a84-d5c87ce1da96"
+      },
+      {
+        "id": 8,
+        "key": "6f6a233e8782",
+        "parentId": null,
+        "table": "5",
+        "items": [
+          {
+            "id": 1,
+            "name": "Zinger Burger",
+            "price": 650,
+            "qty": 1
+          },
+          {
+            "id": 2,
+            "name": "Beef Burger",
+            "price": 750,
+            "qty": 1
+          },
+          {
+            "id": 3,
+            "name": "Fajita Pizza (M)",
+            "price": 1200,
+            "qty": 3
+          },
+          {
+            "id": 4,
+            "name": "Tikka Pizza (M)",
+            "price": 1250,
+            "qty": 2
+          }
+        ],
+        "note": "dasdasd",
+        "adminNote": "Serve all items together",
+        "total": 7500,
+        "status": "served",
+        "createdAt": 1796550103802,
+        "updatedAt": 1796550256643,
+        "sentToKitchenAt": 1796550121674,
+        "etaMinutes": 10,
+        "etaAt": 1796550824762,
+        "readyAt": 1796550235077,
+        "cancelReason": "",
+        "timeline": [
+          {
+            "at": 1796550103805,
+            "by": "customer",
+            "text": "Order placed",
+            "visible": true
+          },
+          {
+            "at": 1796550121674,
+            "by": "admin",
+            "text": "Sent to the kitchen (note: Serve all items together)",
+            "visible": false
+          },
+          {
+            "at": 1796550121674,
+            "by": "admin",
+            "text": "Your order has been sent to the kitchen.",
+            "visible": true
+          },
+          {
+            "at": 1796550224762,
+            "by": "kitchen",
+            "text": "Accepted. Estimated time: 10 min",
+            "visible": false
+          },
+          {
+            "at": 1796550224762,
+            "by": "kitchen",
+            "text": "The kitchen is preparing your order. Estimated time: about 10 min.",
+            "visible": true
+          },
+          {
+            "at": 1796550235077,
+            "by": "kitchen",
+            "text": "Your order is ready and will be at your table shortly.",
+            "visible": true
+          },
+          {
+            "at": 1796550256643,
+            "by": "admin",
+            "text": "Served. Enjoy your meal!",
+            "visible": true
+          }
+        ],
+        "_id": "ca4179a6-db06-43b0-ade6-ca98d67b6a0e"
+      },
+      {
+        "id": 9,
+        "key": "ff428f4508be",
+        "parentId": 7,
+        "table": "2",
+        "items": [
+          {
+            "id": 1,
+            "name": "Zinger Burger",
+            "price": 650,
+            "qty": 2
+          },
+          {
+            "id": 2,
+            "name": "Beef Burger",
+            "price": 750,
+            "qty": 2
+          },
+          {
+            "id": 6,
+            "name": "Seekh Kebab (4 pcs)",
+            "price": 800,
+            "qty": 2
+          }
+        ],
+        "note": "",
+        "adminNote": "Serve all items together",
+        "total": 4400,
+        "status": "cancelled",
+        "createdAt": 1796550168724,
+        "updatedAt": 1796550199758,
+        "sentToKitchenAt": 1796550179038,
+        "etaMinutes": null,
+        "etaAt": null,
+        "readyAt": null,
+        "cancelReason": "The main order was cancelled.",
+        "timeline": [
+          {
+            "at": 1796550168728,
+            "by": "customer",
+            "text": "Add-on placed",
+            "visible": true
+          },
+          {
+            "at": 1796550179038,
+            "by": "admin",
+            "text": "Sent to the kitchen (note: Serve all items together)",
+            "visible": false
+          },
+          {
+            "at": 1796550179038,
+            "by": "admin",
+            "text": "Your order has been sent to the kitchen.",
+            "visible": true
+          },
+          {
+            "at": 1796550199758,
+            "by": "admin",
+            "text": "Add-on cancelled because the main order was cancelled.",
+            "visible": true
+          }
+        ],
+        "_id": "5704f0b5-9c33-47c2-97f5-c43bcd34eb16"
+      },
+      {
+        "id": 10,
+        "key": "481bd667d94a",
+        "parentId": null,
+        "table": "2",
+        "items": [
+          {
+            "id": 7,
+            "name": "Pepsi 345ml",
+            "price": 120,
+            "qty": 3
+          },
+          {
+            "id": 8,
+            "name": "Mint Margarita",
+            "price": 250,
+            "qty": 1
+          }
+        ],
+        "note": "",
+        "adminNote": "Rush order",
+        "total": 610,
+        "status": "served",
+        "createdAt": 1796550214640,
+        "updatedAt": 1796550250188,
+        "sentToKitchenAt": 1796550219709,
+        "etaMinutes": 30,
+        "etaAt": 1796552028931,
+        "readyAt": 1796550236465,
+        "cancelReason": "",
+        "timeline": [
+          {
+            "at": 1796550214650,
+            "by": "customer",
+            "text": "Order placed",
+            "visible": true
+          },
+          {
+            "at": 1796550219709,
+            "by": "admin",
+            "text": "Sent to the kitchen (note: Rush order)",
+            "visible": false
+          },
+          {
+            "at": 1796550219709,
+            "by": "admin",
+            "text": "Your order has been sent to the kitchen.",
+            "visible": true
+          },
+          {
+            "at": 1796550228931,
+            "by": "kitchen",
+            "text": "Accepted. Estimated time: 30 min",
+            "visible": false
+          },
+          {
+            "at": 1796550228931,
+            "by": "kitchen",
+            "text": "The kitchen is preparing your order. Estimated time: about 30 min.",
+            "visible": true
+          },
+          {
+            "at": 1796550236465,
+            "by": "kitchen",
+            "text": "Your order is ready and will be at your table shortly.",
+            "visible": true
+          },
+          {
+            "at": 1796550250188,
+            "by": "admin",
+            "text": "Served. Enjoy your meal!",
+            "visible": true
+          }
+        ],
+        "_id": "1b5a2f59-a6c2-4bcd-ba8a-b180c3c22b5e"
+      },
+      {
+        "id": 11,
+        "key": "91094dd37660",
+        "parentId": null,
+        "table": "5",
+        "items": [
+          {
+            "id": 2,
+            "name": "Beef Burger",
+            "price": 750,
+            "qty": 3
+          }
+        ],
+        "note": "",
+        "adminNote": "Rush order",
+        "total": 2250,
+        "status": "served",
+        "createdAt": 1796550523022,
+        "updatedAt": 1796550562943,
+        "sentToKitchenAt": 1796550544222,
+        "etaMinutes": 10,
+        "etaAt": 1796551155060,
+        "readyAt": 1796550556327,
+        "cancelReason": "",
+        "timeline": [
+          {
+            "at": 1796550523029,
+            "by": "customer",
+            "text": "Order placed",
+            "visible": true
+          },
+          {
+            "at": 1796550544222,
+            "by": "admin",
+            "text": "Sent to the kitchen (note: Rush order)",
+            "visible": false
+          },
+          {
+            "at": 1796550544222,
+            "by": "admin",
+            "text": "Your order has been sent to the kitchen.",
+            "visible": true
+          },
+          {
+            "at": 1796550555060,
+            "by": "kitchen",
+            "text": "Accepted. Estimated time: 10 min",
+            "visible": false
+          },
+          {
+            "at": 1796550555060,
+            "by": "kitchen",
+            "text": "The kitchen is preparing your order. Estimated time: about 10 min.",
+            "visible": true
+          },
+          {
+            "at": 1796550556327,
+            "by": "kitchen",
+            "text": "Your order is ready and will be at your table shortly.",
+            "visible": true
+          },
+          {
+            "at": 1796550562943,
+            "by": "admin",
+            "text": "Served. Enjoy your meal!",
+            "visible": true
+          }
+        ],
+        "_id": "55aabb92-e456-44d5-89a7-0294bff74bc0"
+      },
+      {
+        "id": 12,
+        "key": "d06566032d1e",
+        "parentId": null,
+        "table": "5",
+        "items": [
+          {
+            "id": 1,
+            "name": "Zinger Burger",
+            "price": 650,
+            "qty": 2
+          },
+          {
+            "id": 2,
+            "name": "Beef Burger",
+            "price": 750,
+            "qty": 2
+          },
+          {
+            "id": 3,
+            "name": "Fajita Pizza (M)",
+            "price": 1200,
+            "qty": 1
+          },
+          {
+            "id": 6,
+            "name": "Seekh Kebab (4 pcs)",
+            "price": 800,
+            "qty": 3
+          },
+          {
+            "id": 7,
+            "name": "Pepsi 345ml",
+            "price": 120,
+            "qty": 3
+          }
+        ],
+        "note": "kindly give me the receipt",
+        "adminNote": "Rush order",
+        "total": 6760,
+        "status": "served",
+        "createdAt": 1796550886602,
+        "updatedAt": 1796550949495,
+        "sentToKitchenAt": 1796550905595,
+        "etaMinutes": 4,
+        "etaAt": 1796551177163,
+        "readyAt": 1796550941606,
+        "cancelReason": "",
+        "timeline": [
+          {
+            "at": 1796550886606,
+            "by": "customer",
+            "text": "Order placed",
+            "visible": true
+          },
+          {
+            "at": 1796550905595,
+            "by": "admin",
+            "text": "Sent to the kitchen (note: Rush order)",
+            "visible": false
+          },
+          {
+            "at": 1796550905595,
+            "by": "admin",
+            "text": "Your order has been sent to the kitchen.",
+            "visible": true
+          },
+          {
+            "at": 1796550937163,
+            "by": "kitchen",
+            "text": "Accepted. Estimated time: 4 min",
+            "visible": false
+          },
+          {
+            "at": 1796550937163,
+            "by": "kitchen",
+            "text": "The kitchen is preparing your order. Estimated time: about 4 min.",
+            "visible": true
+          },
+          {
+            "at": 1796550941606,
+            "by": "kitchen",
+            "text": "Your order is ready and will be at your table shortly.",
+            "visible": true
+          },
+          {
+            "at": 1796550949495,
+            "by": "admin",
+            "text": "Served. Enjoy your meal!",
+            "visible": true
+          }
+        ],
+        "_id": "9d7b4f83-d972-4b04-80d2-6f1b0e703cd3"
+      },
+      {
+        "id": 13,
+        "key": "9e89ec24c8b9",
+        "parentId": null,
+        "table": "5",
+        "items": [
+          {
+            "id": 7,
+            "name": "Pepsi 345ml",
+            "price": 120,
+            "qty": 1
+          },
+          {
+            "id": 8,
+            "name": "Mint Margarita",
+            "price": 250,
+            "qty": 2
+          }
+        ],
+        "note": "",
+        "adminNote": "Serve all items together",
+        "total": 620,
+        "status": "served",
+        "createdAt": 1796550968483,
+        "updatedAt": 1796550994986,
+        "sentToKitchenAt": 1796550976742,
+        "etaMinutes": 10,
+        "etaAt": 1796551582406,
+        "readyAt": 1796550991392,
+        "cancelReason": "",
+        "timeline": [
+          {
+            "at": 1796550968489,
+            "by": "customer",
+            "text": "Order placed",
+            "visible": true
+          },
+          {
+            "at": 1796550976742,
+            "by": "admin",
+            "text": "Sent to the kitchen (note: Serve all items together)",
+            "visible": false
+          },
+          {
+            "at": 1796550976742,
+            "by": "admin",
+            "text": "Your order has been sent to the kitchen.",
+            "visible": true
+          },
+          {
+            "at": 1796550982406,
+            "by": "kitchen",
+            "text": "Accepted. Estimated time: 10 min",
+            "visible": false
+          },
+          {
+            "at": 1796550982406,
+            "by": "kitchen",
+            "text": "The kitchen is preparing your order. Estimated time: about 10 min.",
+            "visible": true
+          },
+          {
+            "at": 1796550991392,
+            "by": "kitchen",
+            "text": "Your order is ready and will be at your table shortly.",
+            "visible": true
+          },
+          {
+            "at": 1796550994986,
+            "by": "admin",
+            "text": "Served. Enjoy your meal!",
+            "visible": true
+          }
+        ],
+        "_id": "9836b163-5c0a-4273-8de7-c4e95c9d9cf8"
+      },
+      {
+        "id": 14,
+        "key": "b21b55dddef8",
+        "parentId": null,
+        "table": "5",
+        "items": [
+          {
+            "id": 1,
+            "name": "Zinger Burger",
+            "price": 650,
+            "qty": 2
+          },
+          {
+            "id": 2,
+            "name": "Beef Burger",
+            "price": 750,
+            "qty": 3
+          }
+        ],
+        "note": "",
+        "adminNote": "",
+        "paid": true,
+        "paymentMethod": "cash",
+        "paidAt": 1796551349531,
+        "billRequestedAt": 1796551260180,
+        "total": 3550,
+        "status": "served",
+        "createdAt": 1796551256291,
+        "updatedAt": 1796551349531,
+        "sentToKitchenAt": 1796551280398,
+        "etaMinutes": 10,
+        "etaAt": 1796551884926,
+        "readyAt": 1796551286950,
+        "cancelReason": "",
+        "timeline": [
+          {
+            "at": 1796551256294,
+            "by": "customer",
+            "text": "Order placed",
+            "visible": true
+          },
+          {
+            "at": 1796551260180,
+            "by": "customer",
+            "text": "Bill requested",
+            "visible": true
+          },
+          {
+            "at": 1796551280398,
+            "by": "admin",
+            "text": "Sent to the kitchen",
+            "visible": false
+          },
+          {
+            "at": 1796551280398,
+            "by": "admin",
+            "text": "Your order has been sent to the kitchen.",
+            "visible": true
+          },
+          {
+            "at": 1796551284926,
+            "by": "kitchen",
+            "text": "Accepted. Estimated time: 10 min",
+            "visible": false
+          },
+          {
+            "at": 1796551284926,
+            "by": "kitchen",
+            "text": "The kitchen is preparing your order. Estimated time: about 10 min.",
+            "visible": true
+          },
+          {
+            "at": 1796551286950,
+            "by": "kitchen",
+            "text": "Your order is ready and will be at your table shortly.",
+            "visible": true
+          },
+          {
+            "at": 1796551291173,
+            "by": "admin",
+            "text": "Served. Enjoy your meal!",
+            "visible": true
+          },
+          {
+            "at": 1796551349531,
+            "by": "admin",
+            "text": "Payment received (cash). Thank you!",
+            "visible": true
+          }
+        ],
+        "_id": "6ea42df2-d3cf-4b4f-9c42-348afc2a173c",
+        "paidTotal": 3550
+      },
+      {
+        "id": 15,
+        "key": "84ff79fd4659",
+        "parentId": null,
+        "table": "5",
+        "items": [
+          {
+            "id": 4,
+            "name": "Tikka Pizza (M)",
+            "price": 1250,
+            "qty": 2
+          }
+        ],
+        "note": "",
+        "adminNote": "",
+        "paid": true,
+        "paymentMethod": "cash",
+        "paidAt": 1796551527929,
+        "billRequestedAt": 1796551518242,
+        "total": 2500,
+        "status": "served",
+        "createdAt": 1796551496882,
+        "updatedAt": 1796551527929,
+        "sentToKitchenAt": 1796551501648,
+        "etaMinutes": 10,
+        "etaAt": 1796552104120,
+        "readyAt": 1796551505303,
+        "cancelReason": "",
+        "timeline": [
+          {
+            "at": 1796551496885,
+            "by": "customer",
+            "text": "Order placed",
+            "visible": true
+          },
+          {
+            "at": 1796551501648,
+            "by": "admin",
+            "text": "Sent to the kitchen",
+            "visible": false
+          },
+          {
+            "at": 1796551501648,
+            "by": "admin",
+            "text": "Your order has been sent to the kitchen.",
+            "visible": true
+          },
+          {
+            "at": 1796551504120,
+            "by": "kitchen",
+            "text": "Accepted. Estimated time: 10 min",
+            "visible": false
+          },
+          {
+            "at": 1796551504120,
+            "by": "kitchen",
+            "text": "The kitchen is preparing your order. Estimated time: about 10 min.",
+            "visible": true
+          },
+          {
+            "at": 1796551505303,
+            "by": "kitchen",
+            "text": "Your order is ready and will be at your table shortly.",
+            "visible": true
+          },
+          {
+            "at": 1796551508661,
+            "by": "admin",
+            "text": "Served. Enjoy your meal!",
+            "visible": true
+          },
+          {
+            "at": 1796551518242,
+            "by": "customer",
+            "text": "Bill requested",
+            "visible": true
+          },
+          {
+            "at": 1796551527929,
+            "by": "admin",
+            "text": "Payment received (cash). Thank you!",
+            "visible": true
+          }
+        ],
+        "_id": "22f6beac-5dac-43b6-96cc-2ec0564b5658",
+        "paidTotal": 2500
+      }
+    ]
+  }
+}
