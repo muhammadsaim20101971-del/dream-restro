@@ -181,7 +181,7 @@ export default function Reports({ token, onAuthError }) {
               <div className="pay-row" key={i}>
                 <span className="muted">{new Date(p.at).toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span>
                 <span>Table {p.table} <span className="muted">{p.orderIds.length > 1 ? "Orders" : "Order"} {p.orderIds.map((id) => `#${id}`).join(", ")}</span></span>
-                <span className={`method pay-${p.method}`}>{p.method}</span>
+                <span className={`method pay-${p.method}`}>{p.method === "split" ? "split bill" : p.method}</span>
                 <strong>{rs(p.amount)}</strong>
               </div>
             ))}

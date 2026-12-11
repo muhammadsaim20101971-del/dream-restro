@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import { api } from "./api.js";
 import { rs, STAFF_STATUS, timeAgo } from "./shared.js";
 import { menuImage, resizePhoto } from "./menuImage.js";
+import OptionsEditor, { toEditable, toPayload } from "./OptionsEditor.jsx";
+import { ItemName } from "./ItemLine.jsx";
 
 /* ---------- Login ---------- */
 
@@ -181,7 +183,8 @@ export function StatusPill({ status }) {
   return <span className={`status ${status}`}>{STAFF_STATUS[status]}</span>;
 }
 
-export function OrderCard({ order, showTotal = true, children }) {
+export function OrderCard({ order, showTotal = true, onRemoveSoldOut, children }) {
+  const soldOutNames = [...new Set(order.items.filter((i) => i.soldOut).map((i) => i.name))];
   const log = order.timeline.filter((t) => t.by !== "customer").slice(-2);
   return (
     <div className={`card ${order.status}${order.overdue ? " overdue" : ""}`}>
@@ -207,11 +210,19 @@ export function OrderCard({ order, showTotal = true, children }) {
         </div>
       )}
       <ul className="items">
-        {order.items.map((i) => (
-          <li key={i.id}>{i.qty} × {i.name}</li>
+        {order.items.map((i, idx) => (
+          <li key={idx}><ItemName i={i} /></li>
         ))}
       </ul>
-      {order.paid && <div className="paid-tag">Paid by {order.paymentMethod}</div>}
+      {soldOutNames.length > 0 && onRemoveSoldOut && (
+        <div className="note danger">
+          Sold out: {soldOutNames.join(", ")}. This order cannot move on until {soldOutNames.length > 1 ? "they are" : "it is"} removed or the order is cancelled.
+          <div>
+            <button className="btn danger" onClick={onRemoveSoldOut}>Remove sold-out {soldOutNames.length > 1 ? "items" : "item"}</button>
+          </div>
+        </div>
+      )}
+      {order.paid && <div className="paid-tag">Paid {order.paymentMethod === "split" ? "in shares" : `by ${order.paymentMethod}`}</div>}
       {order.billRequestedAt && !order.paid && <div className="bill-req">Bill requested {timeAgo(order.billRequestedAt)}</div>}
       {order.note && <div className="note">Customer note: {order.note}</div>}
       {order.adminNote && <div className="note admin">Admin note: {order.adminNote}</div>}
@@ -246,6 +257,7 @@ const TYPE_LABEL = {
   call_waiter: "Call",
   complaint: "Complaint",
   low_rating: "Low rating",
+  sold_out_order: "Sold out",
   kitchen_accepted: "Accepted",
   delay: "Delay",
   issue: "Issue",
@@ -343,6 +355,7 @@ function MenuForm({ initial, categories, busy, submitText, onSubmit, onCancel })
   const [category, setCategory] = useState(initial?.category || "");
   const [price, setPrice] = useState(initial ? String(initial.price) : "");
   const [description, setDescription] = useState(initial?.description || "");
+  const [groups, setGroups] = useState(() => toEditable(initial?.optionGroups));
   // undefined = leave the photo alone, a string = new photo, null = remove it
   const [photo, setPhoto] = useState(undefined);
   const [photoError, setPhotoError] = useState("");
@@ -352,7 +365,7 @@ function MenuForm({ initial, categories, busy, submitText, onSubmit, onCancel })
   function submit(e) {
     e.preventDefault();
     if (valid && !busy) {
-      onSubmit({ name: name.trim(), category: category.trim(), price: Number(price), description: description.trim(), photo });
+      onSubmit({ name: name.trim(), category: category.trim(), price: Number(price), description: description.trim(), optionGroups: toPayload(groups), photo });
     }
   }
 
@@ -413,6 +426,7 @@ function MenuForm({ initial, categories, busy, submitText, onSubmit, onCancel })
         data-gramm="false"
         onChange={(e) => setDescription(e.target.value)}
       />
+      <OptionsEditor groups={groups} onChange={setGroups} />
       <div className="photo-pick">
         {preview ? <img className="thumb" src={preview} alt="" /> : <div className="thumb empty" />}
         <label className="btn ghost">
@@ -531,6 +545,9 @@ export function MenuManager({ token, onAuthError }) {
                     <div>
                       <div className="name">{m.name}</div>
                       {m.description && <div className="desc">{m.description}</div>}
+                      {m.optionGroups?.length > 0 && (
+                        <div className="desc">Options: {m.optionGroups.map((g) => g.name).join(", ")}</div>
+                      )}
                       <div className="price">{rs(m.price)}</div>
                     </div>
                   </div>

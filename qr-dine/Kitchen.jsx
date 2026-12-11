@@ -51,6 +51,11 @@ function KitchenBoard({ token, onLogout }) {
   };
   usePolling(load, 3000);
 
+  const removeSoldOut = (o) => {
+    if (window.confirm(`Remove the sold-out item(s) from order #${o.id}? The customer will be told and the total will drop.`))
+      act(`/orders/${o.id}/remove-soldout`, {});
+  };
+
   async function act(path, body) {
     setError("");
     try {
@@ -105,7 +110,7 @@ function KitchenBoard({ token, onLogout }) {
         <div className="board">
           <Column title="New tickets" count={queue.length}>
             {queue.map((o) => (
-              <OrderCard key={o.id} order={o} showTotal={false}>
+              <OrderCard key={o.id} order={o} showTotal={false} onRemoveSoldOut={() => removeSoldOut(o)}>
                 <button className="btn primary" onClick={() => setModal({ kind: "accept", order: o })}>
                   Accept and set time
                 </button>
@@ -116,7 +121,7 @@ function KitchenBoard({ token, onLogout }) {
 
           <Column title="Preparing" count={preparing.length}>
             {preparing.map((o) => (
-              <OrderCard key={o.id} order={o} showTotal={false}>
+              <OrderCard key={o.id} order={o} showTotal={false} onRemoveSoldOut={() => removeSoldOut(o)}>
                 <button className="btn primary" onClick={() => act(`/orders/${o.id}/ready`)}>
                   Mark ready
                 </button>

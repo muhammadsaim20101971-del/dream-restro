@@ -1,8 +1,9 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { api } from "./api.js";
 import { rs, usePolling, timeAgo, CUSTOMER_STATUS, STEPS } from "./shared.js";
 import { menuImage } from "./menuImage.js";
 import { Stars } from "./Feedback.jsx";
+import { ItemName } from "./ItemLine.jsx";
 
 const TABLE_RE = /^[A-Za-z0-9-]{1,10}$/;
 // While an order is in one of these states the customer can still add items to it
@@ -21,6 +22,25 @@ const readActive = (table) => {
 
 /* ---------- Pieces used by both "new order" and "add more items" ---------- */
 
+function useDeals() {
+  const [deals, setDeals] = useState([]);
+  const [ready, setReady] = useState(false);
+  usePolling(
+    () =>
+      api("/deals")
+        .then((d) => {
+          setDeals(Array.isArray(d) ? d : []);
+          setReady(true);
+        })
+        .catch(() => {}),
+    10000
+  );
+  return { deals, dealsReady: ready };
+}
+
+const dealKey = (id) => `deal:${id}`;
+const isDealKey = (k) => typeof k === "string" && k.startsWith("deal:");
+
 function useMenu() {
   const [menu, setMenu] = useState([]);
   // "loading" -> "ok" once the menu arrives; "error" only if it has never loaded
@@ -38,25 +58,102 @@ function useMenu() {
   return { menu, menuState };
 }
 
-function useCart(menu) {
-  const [cart, setCart] = useState({}); // { itemId: qty }
+// A cart line is one item with one set of choices. The same burger with and without cheese are two lines.
+const lineKey = (itemId, options, note) => `${itemId}|${[...options].sort().join(",")}|${note}`;
+
+function useCart(menu, deals = []) {
+  const [raw, setRaw] = useState([]); // [{ key, itemId, qty, options: [choiceId], note }]
   const [note, setNote] = useState("");
-  const items = menu.filter((m) => cart[m.id] > 0);
-  const total = items.reduce((s, m) => s + m.price * cart[m.id], 0);
-  const blocked = items.some((m) => !m.available);
-  const change = (id, d) =>
-    setCart((c) => ({ ...c, [id]: Math.max(0, Math.min(20, (c[id] || 0) + d)) }));
+
+  // Work out names and prices from the live menu (so a price change never leaves a stale total)
+  const lines = raw.map((l) => {
+    if (isDealKey(l.itemId)) {
+      const d = deals.find((x) => dealKey(x.id) === l.itemId);
+      const item = d ? { id: l.itemId, name: d.name, price: d.price, available: d.available, optionGroups: [] } : null;
+      return { ...l, item, unit: d ? d.price : 0, chosenNames: d ? d.items.map((x) => `${x.qty} × ${x.name}`) : [] };
+    }
+    const item = menu.find((m) => m.id === l.itemId) || null;
+    const chosen = item
+      ? (item.optionGroups || []).flatMap((g) => g.choices.filter((c) => l.options.includes(c.id)))
+      : [];
+    const unit = item ? item.price + chosen.reduce((s, c) => s + c.price, 0) : 0;
+    return { ...l, item, unit, chosenNames: chosen.map((c) => c.name) };
+  });
+  const total = lines.reduce((s, l) => s + l.unit * l.qty, 0);
+  const blocked = lines.some((l) => !l.item || !l.item.available);
+  const count = lines.reduce((s, l) => s + l.qty, 0);
+  const qtyOf = (itemId) => raw.filter((l) => l.itemId === itemId).reduce((s, l) => s + l.qty, 0);
+
+  const add = (itemId, options = [], lineNote = "", qty = 1) =>
+    setRaw((cur) => {
+      const key = lineKey(itemId, options, lineNote);
+      const found = cur.find((l) => l.key === key);
+      if (found) return cur.map((l) => (l.key === key ? { ...l, qty: Math.min(20, l.qty + qty) } : l));
+      return [...cur, { key, itemId, qty: Math.min(20, qty), options, note: lineNote }];
+    });
+  const changeLine = (key, d) =>
+    setRaw((cur) => cur.map((l) => (l.key === key ? { ...l, qty: Math.min(20, l.qty + d) } : l)).filter((l) => l.qty > 0));
   const clear = () => {
-    setCart({});
+    setRaw([]);
     setNote("");
   };
-  return { cart, note, setNote, items, total, blocked, change, clear };
+  const payload = raw.map((l) =>
+    isDealKey(l.itemId)
+      ? { dealId: Number(l.itemId.slice(5)), qty: l.qty, note: l.note }
+      : { id: l.itemId, qty: l.qty, options: l.options, note: l.note }
+  );
+  return { lines, note, setNote, total, blocked, count, qtyOf, add, changeLine, clear, payload };
 }
 
-function MenuList({ menu, menuState, cart, change }) {
+/* Combo offers at the top of the menu */
+function DealsSection({ deals, c }) {
+  const list = deals.filter((d) => d.active);
+  if (list.length === 0) return null;
+  return (
+    <section>
+      <h2>🔥 Deals</h2>
+      {list.map((d) => {
+        const key = dealKey(d.id);
+        const qty = c.qtyOf(key);
+        return (
+          <div className={`row deal-card ${d.available ? "" : "soldout"}`} key={d.id}>
+            <div className="item">
+              <div>
+                <div className="name">{d.name}</div>
+                {d.description && <div className="desc">{d.description}</div>}
+                <div className="deal-items">{d.items.map((x) => `${x.qty} × ${x.name}`).join(" + ")}</div>
+                <div className="price">
+                  {d.available ? rs(d.price) : "Sold out"}
+                  {d.available && d.saving > 0 && (
+                    <>
+                      <s className="was">{rs(d.regular)}</s>
+                      <span className="custom-tag save-tag">Save {rs(d.saving)}</span>
+                    </>
+                  )}
+                </div>
+              </div>
+            </div>
+            <div className="qty">
+              {qty > 0 && (
+                <>
+                  <button onClick={() => c.changeLine(lineKey(key, [], ""), -1)}>−</button>
+                  <span>{qty}</span>
+                </>
+              )}
+              {d.available && <button onClick={() => c.add(key)}>+</button>}
+            </div>
+          </div>
+        );
+      })}
+    </section>
+  );
+}
+
+function MenuList({ menu, menuState, c, onCustomize, deals = [] }) {
   const categories = useMemo(() => [...new Set(menu.map((m) => m.category))], [menu]);
   return (
     <>
+      {menuState === "ok" && <DealsSection deals={deals} c={c} />}
       {menuState === "loading" && <p className="hint">Loading the menu...</p>}
       {menuState === "error" && (
         <div className="banner danger">
@@ -72,37 +169,141 @@ function MenuList({ menu, menuState, cart, change }) {
           <h2>{cat}</h2>
           {menu
             .filter((m) => m.category === cat)
-            .map((m) => (
-              <div className={`row ${m.available ? "" : "soldout"}`} key={m.id}>
-                <div className="item">
-                  {menuImage(m) && <img className="thumb" loading="lazy" src={menuImage(m)} alt="" />}
-                  <div>
-                    <div className="name">{m.name}</div>
-                    {m.description && <div className="desc">{m.description}</div>}
-                    <div className="price">{m.available ? rs(m.price) : "Sold out"}</div>
+            .map((m) => {
+              const custom = (m.optionGroups || []).length > 0;
+              const qty = c.qtyOf(m.id);
+              return (
+                <div className={`row ${m.available ? "" : "soldout"}`} key={m.id}>
+                  <div className="item">
+                    {menuImage(m) && <img className="thumb" loading="lazy" src={menuImage(m)} alt="" />}
+                    <div>
+                      <div className="name">{m.name}</div>
+                      {m.description && <div className="desc">{m.description}</div>}
+                      <div className="price">
+                        {m.available ? rs(m.price) : "Sold out"}
+                        {m.available && custom && <span className="custom-tag">Customizable</span>}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="qty">
+                    {qty > 0 && !custom && (
+                      <>
+                        <button onClick={() => c.changeLine(lineKey(m.id, [], ""), -1)}>−</button>
+                        <span>{qty}</span>
+                      </>
+                    )}
+                    {qty > 0 && custom && <span className="in-cart">{qty} in cart</span>}
+                    {m.available && (
+                      <button onClick={() => (custom ? onCustomize(m) : c.add(m.id))}>+</button>
+                    )}
                   </div>
                 </div>
-                <div className="qty">
-                  {cart[m.id] > 0 && (
-                    <>
-                      <button onClick={() => change(m.id, -1)}>−</button>
-                      <span>{cart[m.id]}</span>
-                    </>
-                  )}
-                  {m.available && <button onClick={() => change(m.id, 1)}>+</button>}
-                </div>
-              </div>
-            ))}
+              );
+            })}
         </section>
       ))}
     </>
   );
 }
 
-function CartBar({ c, sending, error, placeholder, label, onSubmit }) {
-  if (c.items.length === 0) return null;
+/* Sheet where the customer picks size, extras and so on before adding an item */
+function CustomizeSheet({ item, onAdd, onClose }) {
+  const groups = item.optionGroups || [];
+  // Required "choose one" groups start with their first choice selected, so there is one tap less
+  const [picked, setPicked] = useState(() =>
+    Object.fromEntries(groups.map((g) => [g.id, g.required && !g.multi ? [g.choices[0].id] : []]))
+  );
+  const [note, setNote] = useState("");
+  const [qty, setQty] = useState(1);
+
+  const toggle = (g, cid) =>
+    setPicked((p) => {
+      const cur = p[g.id];
+      if (!g.multi) return { ...p, [g.id]: cur.includes(cid) && !g.required ? [] : [cid] };
+      return { ...p, [g.id]: cur.includes(cid) ? cur.filter((x) => x !== cid) : [...cur, cid] };
+    });
+  const missing = groups.filter((g) => g.required && picked[g.id].length === 0);
+  const ids = groups.flatMap((g) => picked[g.id]);
+  const unit =
+    item.price + groups.flatMap((g) => g.choices.filter((c) => picked[g.id].includes(c.id))).reduce((s, c) => s + c.price, 0);
+
+  return (
+    <div className="drawer-back" onClick={onClose}>
+      <div className="sheet tall" onClick={(e) => e.stopPropagation()}>
+        <h3>{item.name}</h3>
+        {groups.map((g) => (
+          <div className="opt-block" key={g.id}>
+            <div className="opt-name">
+              {g.name} <span className="muted">{g.required ? "Required" : "Optional"}{g.multi ? " • choose any" : " • choose one"}</span>
+            </div>
+            {g.choices.map((c) => (
+              <label className="opt-pick" key={c.id}>
+                <input
+                  type={g.multi ? "checkbox" : "radio"}
+                  name={g.id}
+                  checked={picked[g.id].includes(c.id)}
+                  onChange={() => toggle(g, c.id)}
+                  onClick={() => !g.multi && picked[g.id].includes(c.id) && !g.required && toggle(g, c.id)}
+                />
+                <span>{c.name}</span>
+                <span className="muted">{c.price > 0 ? `+${rs(c.price)}` : ""}</span>
+              </label>
+            ))}
+          </div>
+        ))}
+        <input
+          className="call-note"
+          placeholder="Special request (e.g. no onions)"
+          maxLength={80}
+          value={note}
+          spellCheck={false}
+          data-gramm="false"
+          onChange={(e) => setNote(e.target.value)}
+        />
+        <div className="qty big">
+          <button onClick={() => setQty((q) => Math.max(1, q - 1))}>−</button>
+          <span>{qty}</span>
+          <button onClick={() => setQty((q) => Math.min(20, q + 1))}>+</button>
+        </div>
+        {missing.length > 0 && <div className="error">Please choose {missing.map((g) => g.name).join(", ")}.</div>}
+        <button className="btn primary block" disabled={missing.length > 0} onClick={() => onAdd(ids, note.trim(), qty)}>
+          Add to cart • {rs(unit * qty)}
+        </button>
+        <button className="btn ghost block" onClick={onClose}>Cancel</button>
+      </div>
+    </div>
+  );
+}
+
+function CartBar({ c, sending, error, placeholder, label, onSubmit, phone, onPhone }) {
+  const [open, setOpen] = useState(false);
+  if (c.lines.length === 0) return null;
   return (
     <div className="cart">
+      <button className="cart-toggle" onClick={() => setOpen((o) => !o)}>
+        <span>{c.count} item{c.count > 1 ? "s" : ""} in your cart</span>
+        <span>{open ? "Hide ▾" : "Review ▴"}</span>
+      </button>
+      {open && (
+        <div className="cart-lines">
+          {c.lines.map((l) => (
+            <div className="cart-line" key={l.key}>
+              <div>
+                <div>{l.item ? l.item.name : "Item no longer available"}</div>
+                {(l.chosenNames.length > 0 || l.note) && (
+                  <div className="opts">{[...l.chosenNames, ...(l.note ? [`Note: ${l.note}`] : [])].join(" • ")}</div>
+                )}
+              </div>
+              <div className="qty">
+                <button onClick={() => c.changeLine(l.key, -1)}>−</button>
+                <span>{l.qty}</span>
+                <button disabled={!l.item || !l.item.available} onClick={() => c.changeLine(l.key, 1)}>+</button>
+              </div>
+              <div className="cart-price">{rs(l.unit * l.qty)}</div>
+            </div>
+          ))}
+        </div>
+      )}
       <textarea
         placeholder={placeholder}
         value={c.note}
@@ -113,7 +314,18 @@ function CartBar({ c, sending, error, placeholder, label, onSubmit }) {
         data-enable-grammarly="false"
         onChange={(e) => c.setNote(e.target.value)}
       />
-      {c.blocked && <div className="error">Some items in your cart are sold out. Please remove them.</div>}
+      {onPhone && (
+        <input
+          className="phone-input"
+          type="tel"
+          inputMode="numeric"
+          placeholder="Phone for reward points (optional)"
+          value={phone}
+          maxLength={20}
+          onChange={(e) => onPhone(e.target.value)}
+        />
+      )}
+      {c.blocked && <div className="error">Some items in your cart are sold out or no longer available. Please remove them.</div>}
       {error && <div className="error">{error}</div>}
       <button className="btn primary block" disabled={sending || c.blocked} onClick={onSubmit}>
         {sending ? "Sending..." : `${label} • ${rs(c.total)}`}
@@ -159,7 +371,9 @@ function CallWaiter({ table }) {
     <>
       {call ? (
         <div className="banner info callbar">
-          A member of staff has been called ({call.label}). They will be with you shortly.
+          {call.sentAt
+            ? `A waiter is on the way to your table (${call.label}).`
+            : `Your request has been received (${call.label}). A waiter will be sent shortly.`}
         </div>
       ) : (
         <div className="callbar">
@@ -204,10 +418,50 @@ export default function Customer() {
   const table = new URLSearchParams(window.location.search).get("table");
 
   const { menu, menuState } = useMenu();
-  const c = useCart(menu);
+  const { deals, dealsReady } = useDeals();
+  const c = useCart(menu, deals);
+  const [custom, setCustom] = useState(null); // the item whose options are being chosen
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   const [active, setActive] = useState(() => readActive(table));
+  const [phone, setPhone] = useState(() => {
+    try {
+      return localStorage.getItem("rewardPhone") || "";
+    } catch {
+      return "";
+    }
+  });
+  const [reorder, setReorder] = useState(null); // lines of a previous order waiting for the menu to load
+  const [reorderNote, setReorderNote] = useState("");
+
+  // "Order the same again": put the old lines back in the cart, skipping what is no longer on the menu
+  useEffect(() => {
+    if (!reorder || menu.length === 0) return;
+    if (reorder.some((l) => l.dealId) && !dealsReady) return;
+    let skipped = 0;
+    reorder.forEach((l) => {
+      if (l.dealId) {
+        const d = deals.find((x) => x.id === l.dealId && x.available);
+        if (d) c.add(dealKey(d.id), [], l.note || "", l.qty);
+        else skipped++;
+        return;
+      }
+      const item = menu.find((m) => m.id === l.id && m.available);
+      if (!item) return void skipped++;
+      const ids = [];
+      for (const o of l.options || []) {
+        const choice = (item.optionGroups || []).find((g) => g.name === o.group)?.choices.find((x) => x.name === o.name);
+        if (choice) ids.push(choice.id);
+        else {
+          skipped++;
+          return;
+        }
+      }
+      c.add(item.id, ids, l.note || "", l.qty);
+    });
+    setReorderNote(skipped ? `${skipped} item${skipped > 1 ? "s were" : " was"} no longer available and left out.` : "");
+    setReorder(null);
+  }, [reorder, menu, deals, dealsReady]);
 
   async function placeOrder() {
     setSending(true);
@@ -218,9 +472,15 @@ export default function Customer() {
         body: {
           table,
           note: c.note,
-          items: c.items.map((m) => ({ id: m.id, qty: c.cart[m.id] })),
+          items: c.payload,
+          phone: phone.trim() || undefined,
         },
       });
+      try {
+        if (phone.trim()) localStorage.setItem("rewardPhone", phone.trim());
+      } catch {
+        /* ignore */
+      }
       const saved = { id: order.id, key: order.key };
       try {
         localStorage.setItem(storeKey(table), JSON.stringify(saved));
@@ -235,7 +495,8 @@ export default function Customer() {
     setSending(false);
   }
 
-  function startNew() {
+  function startNew(items) {
+    if (Array.isArray(items)) setReorder(items);
     try {
       localStorage.removeItem(storeKey(table));
     } catch {
@@ -264,7 +525,19 @@ export default function Customer() {
       </header>
       <CallWaiter table={table} />
 
-      <MenuList menu={menu} menuState={menuState} cart={c.cart} change={c.change} />
+      {reorderNote && <div className="banner info">{reorderNote}</div>}
+      <div className="reward-teaser">⭐ Earn reward points: add your phone number when you place your order.</div>
+      <MenuList menu={menu} menuState={menuState} c={c} onCustomize={setCustom} deals={deals} />
+      {custom && (
+        <CustomizeSheet
+          item={custom}
+          onClose={() => setCustom(null)}
+          onAdd={(ids, note, qty) => {
+            c.add(custom.id, ids, note, qty);
+            setCustom(null);
+          }}
+        />
+      )}
 
       <CartBar
         c={c}
@@ -273,6 +546,8 @@ export default function Customer() {
         placeholder="Any special instructions? (e.g. less spicy)"
         label="Place order"
         onSubmit={placeOrder}
+        phone={phone}
+        onPhone={setPhone}
       />
     </div>
   );
@@ -282,7 +557,9 @@ export default function Customer() {
 
 function AddMore({ order, orderKey, onDone, onBack }) {
   const { menu, menuState } = useMenu();
-  const c = useCart(menu);
+  const { deals, dealsReady } = useDeals();
+  const c = useCart(menu, deals);
+  const [custom, setCustom] = useState(null); // the item whose options are being chosen
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
 
@@ -295,7 +572,7 @@ function AddMore({ order, orderKey, onDone, onBack }) {
         body: {
           key: orderKey,
           note: c.note,
-          items: c.items.map((m) => ({ id: m.id, qty: c.cart[m.id] })),
+          items: c.payload,
         },
       });
       onDone();
@@ -319,7 +596,17 @@ function AddMore({ order, orderKey, onDone, onBack }) {
         something you already ordered, please ask a member of staff.
       </p>
 
-      <MenuList menu={menu} menuState={menuState} cart={c.cart} change={c.change} />
+      <MenuList menu={menu} menuState={menuState} c={c} onCustomize={setCustom} deals={deals} />
+      {custom && (
+        <CustomizeSheet
+          item={custom}
+          onClose={() => setCustom(null)}
+          onAdd={(ids, note, qty) => {
+            c.add(custom.id, ids, note, qty);
+            setCustom(null);
+          }}
+        />
+      )}
 
       <CartBar
         c={c}
@@ -342,9 +629,9 @@ function AddonCard({ addon }) {
         <strong>Add-on #{addon.id}</strong>
         <span className={`status ${addon.status}`}>{CUSTOMER_STATUS[addon.status]}</span>
       </div>
-      {addon.items.map((i) => (
-        <div className="addon-line" key={i.id}>
-          <span>{i.qty} × {i.name}</span>
+      {addon.items.map((i, idx) => (
+        <div className="addon-line" key={idx}>
+          <ItemName i={i} />
           <span>{rs(i.price * i.qty)}</span>
         </div>
       ))}
@@ -441,7 +728,7 @@ function ReportProblem({ order, orderKey, onDone }) {
 
   return (
     <div className="problem-box">
-      {order.complaints.map((c) => (
+      {(order.complaints || []).map((c) => (
         <div className={`complaint-line ${c.resolved ? "done" : ""}`} key={c.id}>
           <div><strong>{c.resolved ? "Resolved" : "We are looking into it"}:</strong> {c.text}</div>
           {c.reply && <div className="muted">Staff: {c.reply}</div>}
@@ -473,6 +760,79 @@ function ReportProblem({ order, orderKey, onDone }) {
           <button className="btn ghost block" onClick={() => setOpen(false)}>Cancel</button>
         </div>
       )}
+    </div>
+  );
+}
+
+/* ---------- Reward points ---------- */
+
+function LoyaltyBox({ order, orderKey, onDone }) {
+  const l = order.loyalty;
+  const [phone, setPhone] = useState(() => {
+    try {
+      return localStorage.getItem("rewardPhone") || "";
+    } catch {
+      return "";
+    }
+  });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  if (!l || order.status === "cancelled") return null;
+
+  async function join() {
+    setBusy(true);
+    setError("");
+    try {
+      await api(`/orders/${order.id}/phone`, { method: "POST", body: { key: orderKey, phone } });
+      try {
+        localStorage.setItem("rewardPhone", phone.trim());
+      } catch {
+        /* ignore */
+      }
+      await onDone();
+    } catch (e) {
+      setError(e.message || "Could not save your number.");
+    }
+    setBusy(false);
+  }
+
+  if (l.phone) {
+    return (
+      <div className="loyalty-box">
+        <div>
+          <strong>Reward points: {l.points}</strong>
+          <span className="muted"> (worth {rs(l.points * l.pointValue)})</span>
+        </div>
+        <div className="muted">
+          {order.paid
+            ? l.earned > 0
+              ? `You earned ${l.earned} point${l.earned > 1 ? "s" : ""} on this bill. Thank you!`
+              : "Thank you for dining with us!"
+            : `You will earn ${l.willEarn} point${l.willEarn === 1 ? "" : "s"} when this bill is paid. Ask staff to use your points as a discount.`}{" "}
+          Number: {l.phone}
+        </div>
+      </div>
+    );
+  }
+  if (order.paid) {
+    return (
+      <div className="loyalty-box">
+        <strong>No reward points on this bill</strong>
+        <div className="muted">
+          You did not add a phone number to this order. Add it when you order next time (at the bottom of your cart) to earn 1 point for every {rs(l.earnPer)} you pay.
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className="loyalty-box">
+      <strong>Earn reward points</strong>
+      <div className="muted">Enter your phone number: every {rs(l.earnPer)} you pay gives 1 point, worth {rs(l.pointValue)} off a later bill.</div>
+      <div className="loyalty-form">
+        <input className="phone-input" type="tel" inputMode="numeric" placeholder="Phone number" value={phone} maxLength={20} onChange={(e) => setPhone(e.target.value)} />
+        <button className="btn primary" disabled={busy || !phone.trim()} onClick={join}>{busy ? "Saving..." : "Join"}</button>
+      </div>
+      {error && <div className="error">{error}</div>}
     </div>
   );
 }
@@ -589,9 +949,9 @@ function OrderStatus({ table, active, onNew }) {
       )}
 
       <h2>Your order</h2>
-      {order.items.map((i) => (
-        <div className="row" key={i.id}>
-          <span>{i.qty} × {i.name}</span>
+      {order.items.map((i, idx) => (
+        <div className="row" key={idx}>
+          <ItemName i={i} />
           <span>{rs(i.price * i.qty)}</span>
         </div>
       ))}
@@ -613,6 +973,12 @@ function OrderStatus({ table, active, onNew }) {
             <div className="row flat"><span>Add-ons</span><span>{rs(addonsTotal)}</span></div>
           </>
         )}
+        {order.discount > 0 && (
+          <>
+            <div className="row flat"><span>Subtotal</span><span>{rs(order.grandTotal + order.discount)}</span></div>
+            <div className="row flat"><span>Reward discount</span><span>− {rs(order.discount)}</span></div>
+          </>
+        )}
         <div className="row total flat">
           <strong>Total to pay</strong>
           <strong>{rs(order.grandTotal)}</strong>
@@ -621,7 +987,7 @@ function OrderStatus({ table, active, onNew }) {
 
       {order.paid ? (
         <div className="banner ok">
-          <strong>Paid by {order.paymentMethod}.</strong> Thank you for dining with us!
+          <strong>{order.paymentMethod === "split" ? "Paid in shares." : `Paid by ${order.paymentMethod}.`}</strong> Thank you for dining with us!
         </div>
       ) : (
         order.grandTotal > 0 &&
@@ -637,6 +1003,29 @@ function OrderStatus({ table, active, onNew }) {
         ))
       )}
 
+      {[order, ...(order.addons || [])]
+        .flatMap((x) => (x.status === "cancelled" ? [] : x.items))
+        .filter((i) => i.soldOut)
+        .map((i) => i.name)
+        .filter((n, idx, arr) => arr.indexOf(n) === idx)
+        .map((n) => (
+          <div className="banner danger" key={n}>
+            Sorry, "{n}" has just run out. A member of staff will contact you shortly about your order.
+          </div>
+        ))}
+
+      {order.split && !order.paid && (
+        <div className="loyalty-box">
+          <strong>Your bill is split between {order.split.people} people</strong>
+          <div className="muted">
+            {order.split.paidShares} of {order.split.people} shares paid. Each share is about {rs(order.split.share)}.
+            {order.split.remaining > 0 ? ` Still to pay: ${rs(order.split.remaining)}.` : ""}
+          </div>
+        </div>
+      )}
+
+      <LoyaltyBox order={order} orderKey={active.key} onDone={load} />
+
       {order.status === "served" && <RateMeal order={order} orderKey={active.key} onDone={load} />}
       {order.status !== "cancelled" && <ReportProblem order={order} orderKey={active.key} onDone={load} />}
 
@@ -650,7 +1039,12 @@ function OrderStatus({ table, active, onNew }) {
 
       {!order.paid && <p className="hint">Payment is made at the table by cash or card.</p>}
       {finished && (
-        <button className="btn primary block" onClick={onNew}>Order more</button>
+        <>
+          {order.status !== "cancelled" && order.items.length > 0 && (
+            <button className="btn primary block" onClick={() => onNew(order.items)}>Order the same again</button>
+          )}
+          <button className="btn block" onClick={() => onNew()}>Order something else</button>
+        </>
       )}
     </div>
   );

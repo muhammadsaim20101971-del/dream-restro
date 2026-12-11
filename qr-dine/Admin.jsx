@@ -4,6 +4,8 @@ import { rs, timeAgo, usePolling, useNotifications, useSound } from "./shared.js
 import Tables from "./Tables.jsx";
 import Reports from "./Reports.jsx";
 import Feedback from "./Feedback.jsx";
+import Customers from "./Customers.jsx";
+import Deals from "./Deals.jsx";
 import { BillCard, Receipt, groupByTable } from "./Billing.jsx";
 import {
   Login,
@@ -61,8 +63,40 @@ function AdminBoard({ token, onLogout }) {
   async function pay(group, method) {
     const total = group.orders.reduce((s, o) => s + o.bill.total, 0);
     if (!window.confirm(`Take ${rs(total)} by ${method} from Table ${group.table}?`)) return;
-    await act(`/tables/${encodeURIComponent(group.table)}/pay`, { method });
-    setModal({ kind: "receipt", orderIds: group.orders.map((o) => o.id) });
+    const r = await act(`/tables/${encodeURIComponent(group.table)}/pay`, { method });
+    if (r) setModal({ kind: "receipt", orderIds: group.orders.map((o) => o.id) });
+  }
+
+  const removeSoldOut = (o) => {
+    if (window.confirm(`Remove the sold-out item(s) from order #${o.id}? The customer will be told and the total will drop.`))
+      act(`/orders/${o.id}/remove-soldout`, {});
+  };
+
+  // Split a table's bill between several people, each paying their own share
+  async function splitStart(group) {
+    const v = window.prompt(`How many people share the bill of Table ${group.table}?`, "2");
+    if (v === null) return;
+    await act(`/tables/${encodeURIComponent(group.table)}/split`, { people: Number(v) });
+  }
+  const splitCancel = (group) => act(`/tables/${encodeURIComponent(group.table)}/split`, undefined, "DELETE");
+  async function splitPay(group, method, amount) {
+    if (!window.confirm(`Take ${rs(amount)} by ${method} from Table ${group.table}?`)) return;
+    const r = await act(`/tables/${encodeURIComponent(group.table)}/split/pay`, { method });
+    if (r && r.settled) setModal({ kind: "receipt", orderIds: group.orders.map((o) => o.id) });
+  }
+
+  // Use some of the customer's reward points as a discount on this bill
+  async function redeem(o) {
+    const per = o.customer.pointValue;
+    const maxPts = Math.min(o.customer.points, Math.floor(Math.floor(o.bill.gross / 2) / per));
+    const current = o.bill.discount ? Math.ceil(o.bill.discount / per) : 0;
+    if (maxPts <= 0 && !current) return setError("This customer has no points to use on this bill yet.");
+    const v = window.prompt(
+      `${o.customer.phone} has ${o.customer.points} points (1 point = ${rs(per)}).\nHow many points to use on this bill? Up to ${maxPts}. Enter 0 to remove the discount.`,
+      String(current || maxPts)
+    );
+    if (v === null) return;
+    await act(`/orders/${o.id}/redeem`, { points: Number(v) });
   }
 
   // The orders that belong on one receipt: the ones paid together share a paymentId
@@ -73,15 +107,17 @@ function AdminBoard({ token, onLogout }) {
     return o.paymentId ? orders.filter((x) => !x.parentId && x.paymentId === o.paymentId) : [o];
   };
 
-  async function act(path, body) {
+  async function act(path, body, method = "POST") {
     setError("");
+    let result = null;
     try {
-      await api(path, { method: "POST", token, body });
+      result = await api(path, { method, token, body });
     } catch (e) {
       if (e.status === 401) return onLogout();
       setError(e.message);
     }
     await load();
+    return result;
   }
 
   const asc = (a, b) => a.createdAt - b.createdAt;
@@ -130,13 +166,18 @@ function AdminBoard({ token, onLogout }) {
       {calls.length > 0 && (
         <div className="calls">
           {calls.map((c) => (
-            <div className="call" key={c.id}>
+            <div className={`call${c.sentAt ? " sent" : ""}`} key={c.id}>
               <div>
                 <strong>Table {c.table}</strong> needs: {c.label}
                 {c.note && <span className="muted"> ({c.note})</span>}
-                <span className="muted"> • {timeAgo(c.createdAt)}</span>
+                <span className="muted"> • asked {timeAgo(c.createdAt)}</span>
+                {c.sentAt && <div className="call-status">Waiter sent {timeAgo(c.sentAt)} • on the way</div>}
               </div>
-              <button className="btn primary" onClick={() => act(`/calls/${c.id}/done`)}>Done</button>
+              {c.sentAt ? (
+                <button className="btn primary" onClick={() => act(`/calls/${c.id}/done`)}>Done</button>
+              ) : (
+                <button className="btn primary" onClick={() => act(`/calls/${c.id}/send`)}>Send waiter</button>
+              )}
             </div>
           ))}
         </div>
@@ -157,6 +198,8 @@ function AdminBoard({ token, onLogout }) {
         <button className={tab === "tables" ? "on" : ""} onClick={() => setTab("tables")}>Tables &amp; QR</button>
         <button className={tab === "reports" ? "on" : ""} onClick={() => setTab("reports")}>Reports</button>
         <button className={tab === "feedback" ? "on" : ""} onClick={() => setTab("feedback")}>Feedback</button>
+        <button className={tab === "deals" ? "on" : ""} onClick={() => setTab("deals")}>Deals</button>
+        <button className={tab === "customers" ? "on" : ""} onClick={() => setTab("customers")}>Customers</button>
       </div>
 
       {error && <div className="error">{error}</div>}
@@ -169,12 +212,16 @@ function AdminBoard({ token, onLogout }) {
         <Reports token={token} onAuthError={onLogout} />
       ) : tab === "feedback" ? (
         <Feedback token={token} onAuthError={onLogout} />
+      ) : tab === "deals" ? (
+        <Deals token={token} onAuthError={onLogout} />
+      ) : tab === "customers" ? (
+        <Customers token={token} onAuthError={onLogout} />
       ) : (
         <>
           <div className="board">
             <Column title="Needs review" count={pending.length}>
               {pending.map((o) => (
-                <OrderCard key={o.id} order={o}>
+                <OrderCard key={o.id} order={o} onRemoveSoldOut={() => removeSoldOut(o)}>
                   <button className="btn primary" onClick={() => setModal({ kind: "send", order: o })}>
                     Send to kitchen
                   </button>
@@ -187,7 +234,7 @@ function AdminBoard({ token, onLogout }) {
 
             <Column title="In kitchen" count={inKitchen.length}>
               {inKitchen.map((o) => (
-                <OrderCard key={o.id} order={o}>
+                <OrderCard key={o.id} order={o} onRemoveSoldOut={() => removeSoldOut(o)}>
                   <button className="btn danger" onClick={() => setModal({ kind: "reject", order: o })}>
                     Cancel order
                   </button>
@@ -197,7 +244,7 @@ function AdminBoard({ token, onLogout }) {
 
             <Column title="Ready to serve" count={ready.length}>
               {ready.map((o) => (
-                <OrderCard key={o.id} order={o}>
+                <OrderCard key={o.id} order={o} onRemoveSoldOut={() => removeSoldOut(o)}>
                   <button className="btn primary" onClick={() => act(`/orders/${o.id}/serve`)}>
                     Mark served
                   </button>
@@ -211,6 +258,10 @@ function AdminBoard({ token, onLogout }) {
                   key={g.table}
                   group={g}
                   onPay={(method) => pay(g, method)}
+                  onRedeem={redeem}
+                  onSplitStart={() => splitStart(g)}
+                  onSplitCancel={() => splitCancel(g)}
+                  onSplitPay={(method, amount) => splitPay(g, method, amount)}
                   onReceipt={() => setModal({ kind: "receipt", orderIds: g.orders.map((o) => o.id) })}
                 />
               ))}
@@ -225,7 +276,7 @@ function AdminBoard({ token, onLogout }) {
             <div className="board">
               {done.length === 0 && <p>No completed orders yet.</p>}
               {done.map((o) => (
-                <OrderCard key={o.id} order={o}>
+                <OrderCard key={o.id} order={o} onRemoveSoldOut={() => removeSoldOut(o)}>
                   {o.paid && (
                     <button className="btn ghost" onClick={() => setModal({ kind: "receipt", orderId: o.id })}>
                       Receipt
