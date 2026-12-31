@@ -3,6 +3,8 @@ import { api } from "./api.js";
 import { rs, usePolling, timeAgo, CUSTOMER_STATUS, STEPS } from "./shared.js";
 import { menuImage, dealImage } from "./menuImage.js";
 import { Stars } from "./Feedback.jsx";
+import { usePublicSettings, loadPublicSettings, getPosition } from "./settings.js";
+import { useFavs } from "./favs.js";
 import { ItemName } from "./ItemLine.jsx";
 
 const TABLE_RE = /^[A-Za-z0-9-]{1,10}$/;
@@ -21,6 +23,12 @@ function Hero({ title, table, sub, children }) {
     </div>
   );
 }
+// When the restaurant only accepts orders from inside, the phone's position is sent with the order
+async function locationIfNeeded() {
+  const st = await loadPublicSettings(true);
+  return st.geo && st.geo.enabled ? getPosition() : undefined;
+}
+
 // While an order is in one of these states the customer can still add items to it
 const ADDABLE = ["pending", "in_kitchen", "preparing", "ready"];
 const DONE = ["served", "cancelled"];
@@ -233,6 +241,8 @@ function DealSheet({ deal, onAdd, onClose }) {
 function MenuList({ menu, menuState, c, onCustomize, deals = [] }) {
   const categories = useMemo(() => [...new Set(menu.map((m) => m.category))], [menu]);
   const hasDeals = deals.some((d) => d.active);
+  const favs = useFavs();
+  const favItems = menu.filter((m) => favs.has(m.id) && m.available);
   const [activeCat, setActiveCat] = useState("");
   const [dealOpen, setDealOpen] = useState(null); // the deal whose details are shown
   const navRef = useRef(null);
@@ -253,7 +263,7 @@ function MenuList({ menu, menuState, c, onCustomize, deals = [] }) {
     );
     els.forEach((e) => io.observe(e));
     return () => io.disconnect();
-  }, [categories.length, hasDeals, menuState]);
+  }, [categories.length, hasDeals, menuState, favItems.length]);
 
   // Keep the highlighted category button visible in the bar
   useEffect(() => {
@@ -271,37 +281,7 @@ function MenuList({ menu, menuState, c, onCustomize, deals = [] }) {
     el.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
   };
 
-  return (
-    <>
-      {menuState === "ok" && (categories.length > 1 || hasDeals) && (
-        <nav className="catnav" ref={navRef} aria-label="Menu categories">
-          {hasDeals && (
-            <button className={activeCat === "deals" ? "on" : ""} onClick={() => jump("cat-deals")}>Deals</button>
-          )}
-          {categories.map((cat) => (
-            <button key={cat} className={activeCat === String(categories.indexOf(cat)) ? "on" : ""} onClick={() => jump(catId(cat))}>
-              {cat}
-            </button>
-          ))}
-        </nav>
-      )}
-      {menuState === "ok" && <DealsSection deals={deals} c={c} onOpen={setDealOpen} />}
-      {menuState === "loading" && <p className="hint">Loading the menu...</p>}
-      {menuState === "error" && (
-        <div className="banner danger">
-          We could not load the menu. Please try again in a moment, or ask a member of staff.
-        </div>
-      )}
-      {menuState === "ok" && menu.length === 0 && (
-        <p className="hint">The menu is empty right now. Please ask a member of staff.</p>
-      )}
-
-      {categories.map((cat) => (
-        <section key={cat} id={catId(cat)} data-cat={String(categories.indexOf(cat))}>
-          <h2>{cat}</h2>
-          {menu
-            .filter((m) => m.category === cat)
-            .map((m) => {
+  const dish = (m) => {
               const custom = (m.optionGroups || []).length > 0;
               const qty = c.qtyOf(m.id);
               return (
@@ -313,6 +293,18 @@ function MenuList({ menu, menuState, c, onCustomize, deals = [] }) {
                   onClick={() => m.available && onCustomize(m)}
                   onKeyDown={(e) => e.key === "Enter" && m.available && onCustomize(m)}
                 >
+                  <button
+                    className={`heart ${favs.has(m.id) ? "on" : ""}`}
+                    aria-label={favs.has(m.id) ? `Remove ${m.name} from favourites` : `Add ${m.name} to favourites`}
+                    aria-pressed={favs.has(m.id)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      favs.toggle(m.id);
+                    }}
+                    onKeyDown={(e) => e.stopPropagation()}
+                  >
+                    ♥
+                  </button>
                   <div className="dish-body">
                     <div className="name">{m.name}</div>
                     {m.description && <div className="desc">{m.description}</div>}
@@ -345,7 +337,46 @@ function MenuList({ menu, menuState, c, onCustomize, deals = [] }) {
                   </div>
                 </div>
               );
-            })}
+};
+
+  return (
+    <>
+      {menuState === "ok" && (categories.length > 1 || hasDeals || favItems.length > 0) && (
+        <nav className="catnav" ref={navRef} aria-label="Menu categories">
+          {favItems.length > 0 && (
+            <button className={activeCat === "favs" ? "on" : ""} onClick={() => jump("cat-favs")}>♥ Favourites</button>
+          )}
+          {hasDeals && (
+            <button className={activeCat === "deals" ? "on" : ""} onClick={() => jump("cat-deals")}>Deals</button>
+          )}
+          {categories.map((cat) => (
+            <button key={cat} className={activeCat === String(categories.indexOf(cat)) ? "on" : ""} onClick={() => jump(catId(cat))}>
+              {cat}
+            </button>
+          ))}
+        </nav>
+      )}
+      {menuState === "ok" && favItems.length > 0 && (
+        <section id="cat-favs" data-cat="favs">
+          <h2>Your favourites</h2>
+          {favItems.map((m) => dish(m))}
+        </section>
+      )}
+      {menuState === "ok" && <DealsSection deals={deals} c={c} onOpen={setDealOpen} />}
+      {menuState === "loading" && <p className="hint">Loading the menu...</p>}
+      {menuState === "error" && (
+        <div className="banner danger">
+          We could not load the menu. Please try again in a moment, or ask a member of staff.
+        </div>
+      )}
+      {menuState === "ok" && menu.length === 0 && (
+        <p className="hint">The menu is empty right now. Please ask a member of staff.</p>
+      )}
+
+      {categories.map((cat) => (
+        <section key={cat} id={catId(cat)} data-cat={String(categories.indexOf(cat))}>
+          <h2>{cat}</h2>
+          {menu.filter((m) => m.category === cat).map((m) => dish(m))}
         </section>
       ))}
       {dealOpen && (
@@ -609,6 +640,7 @@ export default function Customer() {
   const [reorder, setReorder] = useState(null); // lines of a previous order waiting for the menu to load
   const [reorderNote, setReorderNote] = useState("");
   const tableOpen = useTableOpen(table && TABLE_RE.test(table) ? table : "0");
+  const settings = usePublicSettings();
 
   // "Order the same again": put the old lines back in the cart, skipping what is no longer on the menu
   useEffect(() => {
@@ -643,6 +675,7 @@ export default function Customer() {
     setSending(true);
     setError("");
     try {
+      const geo = await locationIfNeeded();
       const order = await api("/orders", {
         method: "POST",
         body: {
@@ -650,6 +683,7 @@ export default function Customer() {
           note: c.note,
           items: c.payload,
           phone: phone.trim() || undefined,
+          geo,
         },
       });
       try {
@@ -695,7 +729,7 @@ export default function Customer() {
 
   return (
     <div className="page cust menu">
-      <Hero title={RESTAURANT} table={table} sub="Pick what you like and send it to the kitchen. We will bring it to your table.">
+      <Hero title={settings.name || RESTAURANT} table={table} sub="Pick what you like and send it to the kitchen. We will bring it to your table.">
         <CallWaiter table={table} />
       </Hero>
       {!tableOpen && (
@@ -750,12 +784,14 @@ function AddMore({ order, orderKey, onDone, onBack }) {
     setSending(true);
     setError("");
     try {
+      const geo = await locationIfNeeded();
       await api(`/orders/${order.id}/addons`, {
         method: "POST",
         body: {
           key: orderKey,
           note: c.note,
           items: c.payload,
+          geo,
         },
       });
       onDone();

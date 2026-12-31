@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { api } from "./api.js";
 import { rs, timeAgo, usePolling, useNotifications, useSound } from "./shared.js";
 import Tables from "./Tables.jsx";
@@ -10,6 +10,8 @@ import Feedback from "./Feedback.jsx";
 import Customers from "./Customers.jsx";
 import Deals from "./Deals.jsx";
 import Reservations from "./Reservations.jsx";
+import StaffTab from "./StaffTab.jsx";
+import SettingsTab from "./SettingsTab.jsx";
 import { BillCard, Receipt, groupByTable } from "./Billing.jsx";
 import {
 
@@ -20,15 +22,19 @@ import {
   MenuManager,
 } from "./components.jsx";
 
+const LEVEL_LABEL = { owner: "Owner", manager: "Manager", cashier: "Cashier", waiter: "Waiter" };
+
 // One "Reports" tab: the daily report, or the trends and forecast
-function ReportsTab({ token, onAuthError }) {
+function ReportsTab({ token, onAuthError, canTrends = true }) {
   const [view, setView] = useState("daily");
   return (
     <>
-      <div className="chips">
-        <button className={`chip ${view === "daily" ? "on" : ""}`} onClick={() => setView("daily")}>Daily report</button>
-        <button className={`chip ${view === "trends" ? "on" : ""}`} onClick={() => setView("trends")}>Trends &amp; forecast</button>
-      </div>
+      {canTrends && (
+        <div className="chips">
+          <button className={`chip ${view === "daily" ? "on" : ""}`} onClick={() => setView("daily")}>Daily report</button>
+          <button className={`chip ${view === "trends" ? "on" : ""}`} onClick={() => setView("trends")}>Trends &amp; forecast</button>
+        </div>
+      )}
       {view === "daily" ? <Reports token={token} onAuthError={onAuthError} /> : <Insights token={token} onAuthError={onAuthError} />}
     </>
   );
@@ -68,6 +74,15 @@ function AdminBoard({ token, onLogout }) {
   const [error, setError] = useState("");
   const [soundOn, toggleSound] = useSound();
   const notifs = useNotifications(token, onLogout, soundOn);
+  const [me, setMe] = useState(null); // who is logged in and what they may do
+  useEffect(() => {
+    api("/me", { token })
+      .then(setMe)
+      .catch((e) => e.status === 401 && onLogout());
+  }, [token]);
+  const level = me ? me.level : null;
+  const isBoss = level === "owner" || level === "manager";
+  const canPay = isBoss || level === "cashier";
 
   const load = async () => {
     try {
@@ -191,6 +206,7 @@ function AdminBoard({ token, onLogout }) {
       <div className="topbar">
         <h1>Admin</h1>
         <div className="topbar-actions">
+          {me && <span className="who-chip">{me.name === LEVEL_LABEL[me.level] ? me.name : `${me.name} · ${LEVEL_LABEL[me.level] || me.level}`}</span>}
           <button className="btn ghost" onClick={toggleSound}>
             Sound: {soundOn ? "On" : "Off"}
           </button>
@@ -233,40 +249,50 @@ function AdminBoard({ token, onLogout }) {
 
       <div className="tabs">
         {[
-          ["orders", "Orders", pending.length + ready.length + bills.filter((g) => g.orders.some((o) => o.billRequestedAt)).length + calls.filter((c) => !c.sentAt).length],
-          ["menu", "Menu", 0],
-          ["tables", "Tables & QR", 0],
-          ["control", "Open tables", 0],
-          ["reports", "Reports", 0],
-          ["feedback", "Feedback", tabInfo.feedback],
-          ["reservations", "Reservations", tabInfo.reservations],
-          ["deals", "Deals", 0],
-          ["customers", "Customers", 0],
-        ].map(([key, label, n]) => (
-          <button key={key} className={tab === key ? "on" : ""} onClick={() => setTab(key)}>
-            {label}
-            {n > 0 && <span className="tab-badge" aria-label={`${n} need attention`}>{n > 99 ? "99+" : n}</span>}
-          </button>
-        ))}
+          ["orders", "Orders", pending.length + ready.length + (canPay ? bills.filter((g) => g.orders.some((o) => o.billRequestedAt)).length : 0) + calls.filter((c) => !c.sentAt).length, true],
+          ["menu", "Menu", 0, isBoss],
+          ["tables", "Tables & QR", 0, isBoss],
+          ["control", "Open tables", 0, !!level],
+          ["reports", "Reports", 0, canPay],
+          ["feedback", "Feedback", tabInfo.feedback, isBoss],
+          ["reservations", "Reservations", tabInfo.reservations, !!level],
+          ["deals", "Deals", 0, isBoss],
+          ["customers", "Customers", 0, isBoss],
+          ["staff", "Staff", 0, isBoss],
+          ["settings", "Settings", 0, isBoss],
+        ]
+          .filter((t) => t[3])
+          .map(([key, label, n]) => (
+            <button key={key} className={tab === key ? "on" : ""} onClick={() => setTab(key)}>
+              {label}
+              {n > 0 && <span className="tab-badge" aria-label={`${n} need attention`}>{n > 99 ? "99+" : n}</span>}
+            </button>
+          ))}
       </div>
 
       {error && <div className="error">{error}</div>}
 
-      {tab === "menu" ? (
+      {!me ? (
+        <p className="hint">Loading...</p>
+      ) : tab === "menu" && isBoss ? (
         <MenuManager token={token} onAuthError={onLogout} />
-      ) : tab === "tables" ? (
+      ) : tab === "tables" && isBoss ? (
         <Tables />
+      ) : tab === "staff" && isBoss ? (
+        <StaffTab token={token} level={level} onAuthError={onLogout} />
+      ) : tab === "settings" && isBoss ? (
+        <SettingsTab token={token} onAuthError={onLogout} />
       ) : tab === "control" ? (
         <TableControl token={token} onAuthError={onLogout} />
       ) : tab === "reports" ? (
-        <ReportsTab token={token} onAuthError={onLogout} />
-      ) : tab === "feedback" ? (
+        <ReportsTab token={token} onAuthError={onLogout} canTrends={isBoss} />
+      ) : tab === "feedback" && isBoss ? (
         <Feedback token={token} onAuthError={onLogout} />
       ) : tab === "reservations" ? (
         <Reservations token={token} onAuthError={onLogout} />
-      ) : tab === "deals" ? (
+      ) : tab === "deals" && isBoss ? (
         <Deals token={token} onAuthError={onLogout} />
-      ) : tab === "customers" ? (
+      ) : tab === "customers" && isBoss ? (
         <Customers token={token} onAuthError={onLogout} />
       ) : (
         <>
@@ -304,6 +330,7 @@ function AdminBoard({ token, onLogout }) {
               ))}
             </Column>
 
+            {canPay && (
             <Column kind="bills" title="Bills to collect" count={bills.length}>
               {bills.map((g) => (
                 <BillCard
@@ -318,6 +345,7 @@ function AdminBoard({ token, onLogout }) {
                 />
               ))}
             </Column>
+            )}
           </div>
 
           <label className="hint check">

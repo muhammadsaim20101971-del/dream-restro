@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { api } from "./api.js";
 import { usePolling, useNotifications, useSound } from "./shared.js";
 import {
@@ -35,6 +35,10 @@ export default function Kitchen() {
 
 function KitchenBoard({ token, onLogout }) {
   const [orders, setOrders] = useState([]);
+  const [me, setMe] = useState(null);
+  useEffect(() => {
+    api("/me", { token }).then(setMe).catch((e) => e.status === 401 && onLogout());
+  }, [token]);
   const [tab, setTab] = useState("tickets");
   const [modal, setModal] = useState(null); // { kind, order }
   const [showNotifs, setShowNotifs] = useState(false);
@@ -90,6 +94,7 @@ function KitchenBoard({ token, onLogout }) {
       <div className="topbar">
         <h1>Kitchen</h1>
         <div className="topbar-actions">
+          {me && me.name !== "Kitchen" && <span className="who-chip">{me.name}</span>}
           <button className="btn ghost" onClick={toggleSound}>
             Sound: {soundOn ? "On" : "Off"}
           </button>

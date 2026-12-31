@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { api } from "./api.js";
 import { rs, STAFF_STATUS, timeAgo } from "./shared.js";
 import { menuImage, resizePhoto, tidyStoredPhoto } from "./menuImage.js";
+import { printTicket } from "./print.js";
 import OptionsEditor, { toEditable, toPayload } from "./OptionsEditor.jsx";
 import { ItemName } from "./ItemLine.jsx";
 
@@ -198,8 +199,11 @@ export function OrderCard({ order, showTotal = true, onAskSoldOut, onRemoveSoldO
           {order.parentItems && <span className="muted"> • Main order: {order.parentItems}</span>}
         </div>
       )}
-      <div>
+      <div className="status-line">
         <StatusPill status={order.status} />
+        {order.status !== "cancelled" && (
+          <button className="print-link" onClick={() => printTicket(order)} title="Print a kitchen ticket">Print ticket</button>
+        )}
         {order.status === "in_kitchen" && order.sentToKitchenAt && (
           <span className="muted"> waiting {timeAgo(order.sentToKitchenAt)}</span>
         )}
@@ -599,7 +603,7 @@ export function MenuManager({ token, onAuthError }) {
                   <div className="item">
                     {menuImage(m) ? <img className="thumb" src={menuImage(m)} alt="" /> : <div className="thumb empty" />}
                     <div>
-                      <div className="name">{m.name}</div>
+                      <div className="name">{m.name}{m.likes > 0 && <span className="likes-tag" title="People who hearted this dish">♥ {m.likes}</span>}</div>
                       {m.description && <div className="desc">{m.description}</div>}
                       {m.optionGroups?.length > 0 && (
                         <div className="desc">Options: {m.optionGroups.map((g) => g.name).join(", ")}</div>

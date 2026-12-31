@@ -2,7 +2,9 @@ import React from "react";
 import { rs, timeAgo } from "./shared.js";
 import { ItemName } from "./ItemLine.jsx";
 
-const restaurantName = () => {
+import { usePublicSettings } from "./settings.js";
+
+const restaurantNameFallback = () => {
   try {
     return JSON.parse(localStorage.getItem("qrSettings"))?.name || "";
   } catch {
@@ -142,7 +144,9 @@ export function Receipt({ orders, onClose }) {
   const first = orders[0];
   const paid = orders.every((o) => o.paid);
   const when = new Date((paid && first.paidAt) || Date.now());
-  const name = restaurantName();
+  const st = usePublicSettings();
+  const name = st.name || restaurantNameFallback();
+  const mm = Number(st.paperWidth) === 58 ? 48 : 72;
   const total = sum(orders, (o) => o.bill.total);
   const discount = sum(orders, (o) => o.bill.discount || 0);
 
@@ -155,7 +159,7 @@ export function Receipt({ orders, onClose }) {
   return (
     <div className="receipt-back" onClick={onClose}>
       <div className="receipt-wrap" onClick={(e) => e.stopPropagation()}>
-        <div className="receipt">
+        <div className="receipt" style={{ "--paper": `${mm}mm`, "--screen-w": mm === 48 ? "230px" : "300px" }}>
           {name && <div className="receipt-name">{name}</div>}
           <div className="receipt-center">
             Table {first.table} • {orders.map((o) => `#${o.id}`).join(", ")}
@@ -190,7 +194,7 @@ export function Receipt({ orders, onClose }) {
           <div className="receipt-center">
             {paid ? (first.paymentMethod === "split" ? "Paid in shares" : `Paid by ${first.paymentMethod}`) : "Not paid yet"}
           </div>
-          <div className="receipt-center muted">Thank you for dining with us!</div>
+          <div className="receipt-center muted">{st.receiptFooter}</div>
         </div>
         <div className="receipt-actions">
           <button className="btn primary" onClick={print}>Print</button>
